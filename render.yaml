@@ -18,14 +18,6 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        fromDatabase:
-          name: trusthire-ai-db
-          property: connectionString
+        value: sqlite:///./storage/trusthire_dev.db
       - key: CORS_ORIGINS
         value: https://trusthire-ai.vercel.app,http://localhost:5173
-
-databases:
-  - name: trusthire-ai-db
-    plan: free
-    databaseName: trusthire_ai
-    user: trusthire_admin
