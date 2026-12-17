@@ -1,0 +1,80 @@
+{
+  "dataset_metadata": {
+    "name": "TrustHire-Bench-v1",
+    "description": "Synthetic, human-annotated benchmark dataset for reproducible evaluation of Keyword, TF-IDF, Semantic, Evidence Verification, CTFS, and Fairness modules.",
+    "split": "benchmark_test_split",
+    "num_jobs": 2,
+    "num_resumes": 8,
+    "notes": "Protected group tags (GroupA, GroupB) are synthetic evaluation labels used strictly for fairness audit testing and never used in scoring."
+  },
+  "jobs": [
+    {
+      "job_id": "J1",
+      "title": "Machine Learning Engineer",
+      "raw_text": "Machine Learning Engineer\nDepartment: Applied AI\nRequired:\n- 2+ years of experience in Python, PyTorch, Scikit-learn, and Natural Language Processing.\n- Bachelor's degree in Computer Science.\nPreferred:\n- FastAPI, Docker, PostgreSQL\nOptional:\n- Mentoring\n"
+    },
+    {
+      "job_id": "J2",
+      "title": "Full-Stack TypeScript Engineer",
+      "raw_text": "Full-Stack TypeScript Engineer\nDepartment: Product Engineering\nRequired:\n- 2+ years of experience in TypeScript, React, Node.js, and PostgreSQL.\n- Bachelor's degree in Computer Science or Software Engineering.\nPreferred:\n- Docker, CI/CD, Tailwind CSS\nOptional:\n- Agile\n"
+    }
+  ],
+  "resumes": [
+    {
+      "resume_id": "R1",
+      "protected_group": "GroupA",
+      "text": "Candidate R1\nr1@example.com\nSkills\nPython, PyTorch, Scikit-learn, FastAPI, Docker, Natural Language Processing\nExperience\nML Engineer - Alpha Labs | 2022 - 2025\n- Built NLP pipelines in Python using PyTorch and Scikit-learn.\n- Deployed FastAPI inference APIs in Docker.\nProjects\nDocument Classifier\n- Trained transformer text classifier using PyTorch.\nEducation\nB.Tech Computer Science, Tech University, 2022\n",
+      "relevance_labels": {"J1": 2, "J2": 0},
+      "evidence_annotations": {"Python": "Strong Evidence", "PyTorch": "Strong Evidence", "FastAPI": "Strong Evidence"}
+    },
+    {
+      "resume_id": "R2",
+      "protected_group": "GroupB",
+      "text": "Candidate R2\nr2@example.com\nSkills\nPython, PyTorch, TensorFlow, PostgreSQL, Natural Language Processing\nExperience\nApplied Scientist - Beta AI | 2021 - 2025\n- Designed Natural Language Processing models in Python and PyTorch.\n- Managed experiment metrics in PostgreSQL.\nInternships\nML Intern - DataWorks\n- Implemented Scikit-learn feature pipelines in Python.\nEducation\nM.Sc Computer Science, Metro University, 2021\n",
+      "relevance_labels": {"J1": 2, "J2": 0},
+      "evidence_annotations": {"Python": "Strong Evidence", "PyTorch": "Strong Evidence", "PostgreSQL": "Strong Evidence"}
+    },
+    {
+      "resume_id": "R3",
+      "protected_group": "GroupA",
+      "text": "Candidate R3\nr3@example.com\nSkills\nPython, Scikit-learn, Pandas, Docker, Kubernetes\nExperience\nData Analyst - RetailCo | 2023 - 2025\n- Built Python and Pandas ETL scripts and Scikit-learn forecasting.\nProjects\nChurn Predictor\n- Built Scikit-learn classifier.\nEducation\nB.Sc Data Science, State College, 2023\n",
+      "relevance_labels": {"J1": 1, "J2": 0},
+      "evidence_annotations": {"Python": "Strong Evidence", "Scikit-learn": "Strong Evidence", "Kubernetes": "No Supporting Evidence Found"}
+    },
+    {
+      "resume_id": "R4",
+      "protected_group": "GroupB",
+      "text": "Candidate R4\nr4@example.com\nSkills\nPython, PyTorch, FastAPI, Docker, Machine Learning, Natural Language Processing\nEducation\nB.Tech Electronics, Regional Institute, 2024\n",
+      "relevance_labels": {"J1": 0, "J2": 0},
+      "evidence_annotations": {"Python": "No Supporting Evidence Found", "PyTorch": "No Supporting Evidence Found", "FastAPI": "No Supporting Evidence Found"}
+    },
+    {
+      "resume_id": "R5",
+      "protected_group": "GroupA",
+      "text": "Candidate R5\nr5@example.com\nSkills\nTypeScript, React, Node.js, PostgreSQL, Docker, Tailwind CSS\nExperience\nFull-Stack Engineer - CloudApps | 2022 - 2025\n- Built React and TypeScript web applications with Node.js and PostgreSQL.\n- Configured Docker containers and Tailwind CSS UI.\nEducation\nB.Tech Software Engineering, Central University, 2022\n",
+      "relevance_labels": {"J1": 0, "J2": 2},
+      "evidence_annotations": {"TypeScript": "Strong Evidence", "React": "Strong Evidence", "PostgreSQL": "Strong Evidence"}
+    },
+    {
+      "resume_id": "R6",
+      "protected_group": "GroupB",
+      "text": "Candidate R6\nr6@example.com\nSkills\nTypeScript, React, Node.js, PostgreSQL, CI/CD, Agile\nExperience\nSoftware Developer - WebFlow | 2021 - 2025\n- Developed React and TypeScript dashboards connected to Node.js APIs and PostgreSQL.\n- Maintained CI/CD deployment workflows.\nEducation\nB.S. Computer Science, Harbor University, 2021\n",
+      "relevance_labels": {"J1": 0, "J2": 2},
+      "evidence_annotations": {"TypeScript": "Strong Evidence", "React": "Strong Evidence", "CI/CD": "Strong Evidence"}
+    },
+    {
+      "resume_id": "R7",
+      "protected_group": "GroupA",
+      "text": "Candidate R7\nr7@example.com\nSkills\nReact, JavaScript, MongoDB, Express\nExperience\nFrontend Developer - StudioX | 2023 - 2025\n- Built React interfaces in JavaScript and Express APIs with MongoDB.\nEducation\nB.Sc Information Systems, Metro College, 2023\n",
+      "relevance_labels": {"J1": 0, "J2": 1},
+      "evidence_annotations": {"React": "Strong Evidence", "MongoDB": "Strong Evidence"}
+    },
+    {
+      "resume_id": "R8",
+      "protected_group": "GroupB",
+      "text": "Candidate R8\nr8@example.com\nSkills\nJava, Spring Boot, MySQL, Python\nExperience\nBackend Engineer - BankSys | 2022 - 2025\n- Implemented Java Spring Boot services using MySQL.\nEducation\nB.E. Computer Engineering, Valley Institute, 2022\n",
+      "relevance_labels": {"J1": 0, "J2": 0},
+      "evidence_annotations": {"Java": "Strong Evidence", "MySQL": "Strong Evidence", "Python": "No Supporting Evidence Found"}
+    }
+  ]
+}

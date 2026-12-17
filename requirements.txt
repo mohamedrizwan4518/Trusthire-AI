@@ -1,0 +1,42 @@
+# Core Web & API
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-multipart==0.0.20
+httpx==0.28.1
+
+# Database & Migrations
+sqlalchemy==2.0.36
+alembic==1.14.0
+pymysql==1.1.1
+cryptography==44.0.0
+
+# Authentication & Security
+passlib[bcrypt]==1.7.4
+bcrypt==4.2.1
+PyJWT==2.10.1
+email-validator==2.2.0
+
+# AI / NLP / ML
+numpy==1.26.4
+scipy==1.14.1
+scikit-learn==1.6.0
+sentence-transformers==3.3.1
+spacy==3.8.3
+
+# Document Processing & OCR
+PyMuPDF==1.25.1
+python-docx==1.1.2
+Pillow==11.0.0
+rapidocr-onnxruntime==1.4.4
+pytesseract==0.3.13
+
+# Reports & Visualization
+reportlab==4.2.5
+openpyxl==3.1.5
+matplotlib==3.10.0
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.25.0
