@@ -2,7 +2,10 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-import spacy
+try:
+    import spacy
+except ImportError:
+    spacy = None  # type: ignore
 
 from backend.config import get_settings
 from backend.nlp.skill_taxonomy import extract_skills_from_text
@@ -14,6 +17,8 @@ _nlp_model = None
 
 def get_spacy_nlp():
     global _nlp_model
+    if spacy is None:
+        return None
     if _nlp_model is None:
         settings = get_settings()
         try:
@@ -90,7 +95,7 @@ def _extract_name(text: str, header_text: str) -> Optional[str]:
 
     # Fallback via spaCy NER if statistical model is loaded
     nlp = get_spacy_nlp()
-    if nlp.has_pipe("ner"):
+    if nlp is not None and nlp.has_pipe("ner"):
         doc = nlp("\n".join(lines[:6]))
         for ent in doc.ents:
             if ent.label_ == "PERSON" and 2 <= len(ent.text.split()) <= 4:

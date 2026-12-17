@@ -12,7 +12,7 @@ _SessionLocal = None
 def get_engine(database_url: str | None = None):
     global _engine, _SessionLocal
     settings = get_settings()
-    url = database_url or settings.DATABASE_URL
+    url = database_url or settings.effective_database_url
 
     connect_args = {}
     if url.startswith("sqlite"):

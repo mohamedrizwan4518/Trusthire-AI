@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: trusthire-ai-api
+    runtime: python
+    plan: free
+    buildCommand: pip install --no-cache-dir -r requirements-cloud.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: ALLOW_MODEL_DOWNLOAD
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: trusthire-ai-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: https://trusthire-ai.vercel.app,http://localhost:5173
+
+databases:
+  - name: trusthire-ai-db
+    plan: free
+    databaseName: trusthire_ai
+    user: trusthire_admin
