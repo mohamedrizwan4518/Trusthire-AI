@@ -4,7 +4,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from backend.api.deps import get_current_user
+from backend.api.deps import (
+    accessible_candidate_ids_query,
+    get_accessible_candidate_or_404,
+    get_accessible_job_or_404,
+    get_current_user,
+    is_admin,
+)
 from backend.database.session import get_db
 from backend.models.tables import (
     Candidate,
@@ -22,6 +28,7 @@ from backend.reports.exporter import (
     export_pdf_bytes,
     export_xlsx_bytes,
 )
+from backend.services.auth_service import mask_email
 
 router = APIRouter(prefix="/reports", tags=["Reports & Exports"])
 
@@ -42,19 +49,36 @@ def _build_report_payload(
     report_type: ReportType,
     job_id: Optional[int],
     candidate_id: Optional[int],
+    current_user: User,
 ) -> Tuple[str, str, List[Tuple[str, str]], List[str], List[List[Any]], Optional[Tuple[str, List[str], List[float]]]]:
+    if job_id is not None:
+        get_accessible_job_or_404(db, job_id, current_user)
+    if candidate_id is not None:
+        get_accessible_candidate_or_404(db, candidate_id, current_user)
+
+    admin_user = is_admin(current_user)
+    allowed_cand_ids = accessible_candidate_ids_query(db, current_user)
+    allowed_job_ids = (
+        db.query(JobDescription.id)
+        if admin_user
+        else db.query(JobDescription.id).filter(JobDescription.created_by == current_user.id)
+    )
+
     if report_type == "resume_extraction":
-        resumes = db.query(Resume).order_by(Resume.uploaded_at.desc()).all()
+        q = db.query(Resume)
+        if not admin_user:
+            q = q.filter(Resume.uploaded_by == current_user.id)
         if candidate_id is not None:
-            resumes = [r for r in resumes if r.candidate_id == candidate_id]
+            q = q.filter(Resume.candidate_id == candidate_id)
+        resumes = q.order_by(Resume.uploaded_at.desc()).all()
         if not resumes:
             raise HTTPException(status_code=404, detail="No resume extraction records available to export.")
-        headers = ["Resume ID", "Candidate", "Email", "File Type", "Used OCR", "Confidence", "Exp (Yrs)", "Skills"]
+        headers = ["Resume ID", "Candidate", "Email (Masked)", "File Type", "Used OCR", "Confidence", "Exp (Yrs)", "Skills"]
         rows = [
             [
                 r.id,
                 r.candidate.full_name or "Unknown",
-                r.candidate.email or "Not provided",
+                mask_email(r.candidate.email) or "Not provided",
                 r.file_type.upper(),
                 "Yes" if r.used_ocr else "No",
                 f"{r.extraction_confidence:.2f}",
@@ -78,9 +102,12 @@ def _build_report_payload(
         )
 
     if report_type == "fairness_evaluation":
-        rows_db = db.query(FairnessResult).order_by(FairnessResult.evaluated_at.desc()).all()
+        q = db.query(FairnessResult)
+        if not admin_user:
+            q = q.filter(FairnessResult.created_by == current_user.id)
         if job_id is not None:
-            rows_db = [r for r in rows_db if r.job_id == job_id]
+            q = q.filter(FairnessResult.job_id == job_id)
+        rows_db = q.order_by(FairnessResult.evaluated_at.desc()).all()
         if not rows_db:
             raise HTTPException(status_code=404, detail="No fairness evaluation results available to export.")
         latest = rows_db[0]
@@ -118,6 +145,10 @@ def _build_report_payload(
 
     if report_type == "evidence_assessment":
         q = db.query(CandidateEvidence)
+        if not admin_user:
+            q = q.filter(CandidateEvidence.candidate_id.in_(allowed_cand_ids))
+        if job_id is not None:
+            q = q.filter(CandidateEvidence.job_id == job_id)
         if candidate_id is not None:
             q = q.filter(CandidateEvidence.candidate_id == candidate_id)
         ev_rows = q.order_by(CandidateEvidence.evidence_score.desc()).all()
@@ -151,6 +182,11 @@ def _build_report_payload(
 
     if report_type == "skill_gap":
         q = db.query(SkillGapResult)
+        if not admin_user:
+            q = q.filter(
+                SkillGapResult.candidate_id.in_(allowed_cand_ids),
+                SkillGapResult.job_id.in_(allowed_job_ids),
+            )
         if job_id is not None:
             q = q.filter(SkillGapResult.job_id == job_id)
         if candidate_id is not None:
@@ -181,6 +217,11 @@ def _build_report_payload(
 
     # candidate_analysis | job_matching | ctfs
     q = db.query(CTFSResult)
+    if not admin_user:
+        q = q.filter(
+            CTFSResult.candidate_id.in_(allowed_cand_ids),
+            CTFSResult.job_id.in_(allowed_job_ids),
+        )
     if job_id is not None:
         q = q.filter(CTFSResult.job_id == job_id)
     if candidate_id is not None:
@@ -256,11 +297,15 @@ def export_report(
     export_format: ExportFormat = Query("pdf"),
     job_id: Optional[int] = Query(None),
     candidate_id: Optional[int] = Query(None),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     title, subtitle, sections, headers, rows, chart = _build_report_payload(
-        db, report_type=report_type, job_id=job_id, candidate_id=candidate_id
+        db,
+        report_type=report_type,
+        job_id=job_id,
+        candidate_id=candidate_id,
+        current_user=current_user,
     )
 
     filename_base = f"trusthire_{report_type}"

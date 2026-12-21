@@ -5,7 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from sqlalchemy.orm import Session
 
-from backend.api.deps import get_current_user
+from backend.api.deps import get_accessible_resume_or_404, get_current_user, is_admin
 from backend.config import get_settings
 from backend.database.session import get_db
 from backend.models.tables import Candidate, CandidateSkill, Resume, Skill, User
@@ -19,6 +19,7 @@ from backend.schemas.resumes import (
     ResumeUploadItemResult,
 )
 from backend.services.audit_service import record_audit_log
+from backend.services.auth_service import mask_email
 
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
 
@@ -32,7 +33,7 @@ def _upsert_skill(db: Session, canonical_name: str, category: str) -> Skill:
     return skill
 
 
-def _serialize_summary(resume: Resume) -> ResumeSummaryResponse:
+def _serialize_summary(resume: Resume, *, redact_pii: bool = True) -> ResumeSummaryResponse:
     cand = resume.candidate
     return ResumeSummaryResponse(
         id=resume.id,
@@ -44,7 +45,7 @@ def _serialize_summary(resume: Resume) -> ResumeSummaryResponse:
         used_ocr=resume.used_ocr,
         extraction_confidence=resume.extraction_confidence,
         candidate_name=cand.full_name,
-        candidate_email=cand.email,
+        candidate_email=mask_email(cand.email) if redact_pii else cand.email,
         total_experience_years=cand.total_experience_years,
         skills_count=len(cand.skills),
         uploaded_at=resume.uploaded_at,
@@ -84,7 +85,14 @@ async def upload_resumes(
             )
             continue
 
-        existing = db.query(Resume).filter(Resume.sha256_hash == extracted.sha256_hash).first()
+        existing = (
+            db.query(Resume)
+            .filter(
+                Resume.uploaded_by == current_user.id,
+                Resume.sha256_hash == extracted.sha256_hash,
+            )
+            .first()
+        )
         if existing:
             results.append(
                 ResumeUploadItemResult(
@@ -179,25 +187,26 @@ async def upload_resumes(
 
 @router.get("", response_model=List[ResumeSummaryResponse])
 def list_resumes(
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    resumes = db.query(Resume).order_by(Resume.uploaded_at.desc()).all()
-    return [_serialize_summary(r) for r in resumes]
+    q = db.query(Resume)
+    if not is_admin(current_user):
+        q = q.filter(Resume.uploaded_by == current_user.id)
+    resumes = q.order_by(Resume.uploaded_at.desc()).all()
+    return [_serialize_summary(r, redact_pii=True) for r in resumes]
 
 
 @router.get("/{resume_id}", response_model=ResumeDetailResponse)
 def get_resume(
     resume_id: int,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    resume = db.query(Resume).filter(Resume.id == resume_id).first()
-    if not resume:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
+    resume = get_accessible_resume_or_404(db, resume_id, current_user)
 
     cand = resume.candidate
-    summary = _serialize_summary(resume)
+    summary = _serialize_summary(resume, redact_pii=False)
     skills_list = [
         {
             "canonical_name": cs.skill.canonical_name,
@@ -229,9 +238,7 @@ def correct_resume_extraction(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    resume = db.query(Resume).filter(Resume.id == resume_id).first()
-    if not resume:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
+    resume = get_accessible_resume_or_404(db, resume_id, current_user)
 
     cand = resume.candidate
     structured = dict(resume.structured_payload or {})
@@ -315,7 +322,7 @@ def correct_resume_extraction(
         ip_address=request.client.host if request.client else None,
     )
 
-    return get_resume(resume_id=resume.id, _current_user=current_user, db=db)
+    return get_resume(resume_id=resume.id, current_user=current_user, db=db)
 
 
 @router.delete("/{resume_id}", status_code=status.HTTP_200_OK)
@@ -325,9 +332,7 @@ def delete_resume(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    resume = db.query(Resume).filter(Resume.id == resume_id).first()
-    if not resume:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
+    resume = get_accessible_resume_or_404(db, resume_id, current_user)
 
     cand = resume.candidate
     file_path = Path(resume.storage_path)

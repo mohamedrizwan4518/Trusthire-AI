@@ -1,9 +1,18 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_INSECURE_SECRET_KEYS = {
+    "",
+    "trusthire-dev-secret-key-change-in-production-min-32-chars",
+    "change-this-to-a-long-random-hex-secret-in-production",
+    "replace-with-secure-secret-key",
+    "secret",
+    "changeme",
+}
 
 
 class Settings(BaseSettings):
@@ -18,6 +27,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "TrustHire AI"
     APP_ENV: str = "development"
     DEBUG: bool = True
+    ENABLE_DEMO_MODE: bool = True
     API_V1_PREFIX: str = "/api/v1"
 
     SECRET_KEY: str = "trusthire-dev-secret-key-change-in-production-min-32-chars"
@@ -34,6 +44,21 @@ class Settings(BaseSettings):
     OCR_ENGINE: str = "auto"
 
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGIN_REGEX: Optional[str] = None
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        if self.APP_ENV.lower() == "production":
+            key = (self.SECRET_KEY or "").strip()
+            if key in _INSECURE_SECRET_KEYS or len(key) < 32:
+                raise ValueError(
+                    "Production environment requires a strong SECRET_KEY (>= 32 characters, not a default placeholder)."
+                )
+        return self
+
+    @property
+    def is_demo_enabled(self) -> bool:
+        return bool(self.ENABLE_DEMO_MODE) and self.APP_ENV.lower() != "production"
 
     @property
     def effective_database_url(self) -> str:

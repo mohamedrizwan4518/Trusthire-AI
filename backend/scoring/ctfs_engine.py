@@ -33,24 +33,39 @@ def _compute_consistency_score(
         skill_evidence_ratio = 0.5  # Neutral when no explicit skill section was listed
 
     experience = candidate_profile.get("experience", [])
+    internships = candidate_profile.get("internships", [])
+    projects = candidate_profile.get("projects", [])
+    education = candidate_profile.get("education", [])
+
     if experience:
         dated = sum(1 for e in experience if e.get("duration") or e.get("job_title"))
         timeline_integrity = dated / len(experience)
+    elif internships or projects or education:
+        # Remove artificial work-history penalty for fresh graduates with structured internships/projects/education
+        structured_practical = internships + projects
+        if structured_practical:
+            documented = sum(
+                1
+                for item in structured_practical
+                if item.get("title") or item.get("description") or item.get("company")
+            )
+            timeline_integrity = documented / len(structured_practical)
+        else:
+            timeline_integrity = 1.0
     else:
-        # Never penalize missing work history as inconsistency if projects/education exist
-        timeline_integrity = 0.8 if (candidate_profile.get("projects") or candidate_profile.get("education")) else 0.5
+        timeline_integrity = 0.5
 
     co_score = round(100.0 * (0.60 * skill_evidence_ratio + 0.40 * timeline_integrity), 2)
     details = {
-        "input_data": ["claimed_skills", "skills_evidence", "experience_entries"],
-        "calculation_method": "0.60 * supported_claim_ratio + 0.40 * section_timeline_integrity",
+        "input_data": ["claimed_skills", "skills_evidence", "experience_entries", "internships", "projects", "education"],
+        "calculation_method": "0.60 * supported_claim_ratio + 0.40 * available_section_integrity",
         "normalization": "Scaled linearly to [0, 100]",
         "weight": CTFS_WEIGHTS["CO"],
         "supported_claim_ratio": round(skill_evidence_ratio, 3),
         "timeline_integrity": round(timeline_integrity, 3),
         "limitations": (
-            "Measures structural alignment within the resume only; career gaps or concise formats "
-            "are not treated as inconsistency."
+            "Measures internal alignment across actually available resume sections only; "
+            "lack of prior employment is never penalized as inconsistency."
         ),
     }
     return co_score, details
@@ -66,27 +81,56 @@ def _compute_authenticity_signals(
         bool(personal.get("full_name")),
         bool(personal.get("email")),
         bool(candidate_profile.get("education")),
-        bool(candidate_profile.get("experience") or candidate_profile.get("projects")),
+        bool(
+            candidate_profile.get("experience")
+            or candidate_profile.get("internships")
+            or candidate_profile.get("projects")
+            or candidate_profile.get("certifications")
+        ),
     ]
     completeness = sum(1 for a in anchors if a) / len(anchors)
 
-    # Documented artifact specificity (projects/responsibilities with concrete multi-word descriptions)
-    artifacts = []
+    # Documented artifact specificity across work experience, internships, projects, and certifications
+    detailed_artifacts = 0
     for exp in candidate_profile.get("experience", []):
-        artifacts.extend(exp.get("responsibilities") or [])
+        for resp in exp.get("responsibilities") or []:
+            if len(str(resp).split()) >= 5:
+                detailed_artifacts += 1
+    for intern in candidate_profile.get("internships", []):
+        intern_text = " ".join(
+            str(v)
+            for v in [intern.get("title", ""), intern.get("company", ""), intern.get("description", "")]
+            if v
+        ).strip()
+        if len(intern_text.split()) >= 4:
+            detailed_artifacts += 1
     for proj in candidate_profile.get("projects", []):
-        if proj.get("description"):
-            artifacts.append(proj["description"])
+        proj_text = f"{proj.get('title', '')} {proj.get('description', '')}".strip()
+        if len(proj_text.split()) >= 5:
+            detailed_artifacts += 1
+    for cert in candidate_profile.get("certifications", []):
+        cert_name = (cert.get("name", "") if isinstance(cert, dict) else str(cert)).strip()
+        if len(cert_name.split()) >= 2:
+            detailed_artifacts += 1
 
-    detailed_artifacts = sum(1 for a in artifacts if len(str(a).split()) >= 5)
-    specificity = min(1.0, detailed_artifacts / 3.0) if artifacts else 0.25
+    has_any_artifacts = bool(
+        candidate_profile.get("experience")
+        or candidate_profile.get("internships")
+        or candidate_profile.get("projects")
+        or candidate_profile.get("certifications")
+    )
+    specificity = min(1.0, detailed_artifacts / 3.0) if has_any_artifacts else 0.25
 
     word_count = len(resume_text.split())
-    structure_sanity = 1.0 if word_count >= 50 else max(0.3, word_count / 50.0)
+    structure_sanity = 1.0 if word_count >= 35 else max(0.3, word_count / 35.0)
 
     au_score = round(100.0 * (0.40 * completeness + 0.40 * specificity + 0.20 * structure_sanity), 2)
     details = {
-        "input_data": ["structural_anchors", "project_and_experience_artifacts", "parseable_word_count"],
+        "input_data": [
+            "structural_anchors",
+            "experience_internship_project_cert_artifacts",
+            "parseable_word_count",
+        ],
         "calculation_method": "0.40 * structural_completeness + 0.40 * artifact_specificity + 0.20 * document_sanity",
         "normalization": "Scaled linearly to [0, 100]",
         "weight": CTFS_WEIGHTS["AU"],
@@ -94,8 +138,9 @@ def _compute_authenticity_signals(
         "artifact_specificity": round(specificity, 3),
         "document_sanity": round(structure_sanity, 3),
         "limitations": (
-            "Reflects document structure and artifact detail only. Never infers dishonesty, fraud, "
-            "personality, or demographic traits from writing style, names, or missing information."
+            "Reflects documented resume completeness across work, internships, projects, and certifications only; "
+            "it does NOT verify credentials externally or prove document authenticity, and never infers dishonesty "
+            "or demographic traits."
         ),
     }
     return au_score, details
@@ -143,7 +188,7 @@ def compute_ctfs_score(
                 "weight": CTFS_WEIGHTS["JF"],
                 "weighted_contribution": round(CTFS_WEIGHTS["JF"] * jf, 2),
                 "input_data": ["mandatory_skills", "preferred_skills", "semantic_similarity", "tfidf_similarity", "education"],
-                "calculation_method": "0.40*ReqMatch + 0.30*Semantic + 0.15*Experience + 0.10*TFIDF + 0.05*Education",
+                "calculation_method": "0.55*ReqMatch + 0.29*Semantic + 0.10*TFIDF + 0.06*Education (ER excluded to avoid double-counting)",
                 "normalization": "Bounded to [0, 100]",
                 "limitations": "Textual matching cannot capture unstated competencies.",
             },
@@ -152,8 +197,8 @@ def compute_ctfs_score(
                 "score": se,
                 "weight": CTFS_WEIGHTS["SE"],
                 "weighted_contribution": round(CTFS_WEIGHTS["SE"] * se, 2),
-                "input_data": ["work_experience", "projects", "internships", "certifications", "education"],
-                "calculation_method": "Mean weighted resume-evidence score across evaluated skills",
+                "input_data": ["job_required_skills", "work_experience", "projects", "internships", "certifications", "education"],
+                "calculation_method": "Job-requirement-weighted resume-evidence score (unrelated candidate skills excluded from SE average)",
                 "normalization": "Bounded to [0, 100]",
                 "limitations": EVIDENCE_LIMITATION_NOTE,
             },
@@ -162,10 +207,10 @@ def compute_ctfs_score(
                 "score": er,
                 "weight": CTFS_WEIGHTS["ER"],
                 "weighted_contribution": round(CTFS_WEIGHTS["ER"] * er, 2),
-                "input_data": ["total_experience_years", "experience_responsibilities", "project_descriptions", "jd_min_years"],
-                "calculation_method": "0.50*DurationRatio + 0.50*ResponsibilitySemanticAlignment",
+                "input_data": ["total_experience_years", "experience_responsibilities", "internships", "project_descriptions", "jd_min_years"],
+                "calculation_method": "DomainAlignment * (0.45 + 0.55*DurationRatio)",
                 "normalization": "Bounded to [0, 100]",
-                "limitations": "Years alone do not reflect depth or impact of experience.",
+                "limitations": "Unrelated work duration is gated by domain alignment; internships/projects carry bounded practical equivalence.",
             },
             "CO": {"name": "Consistency", "score": co, "weighted_contribution": round(CTFS_WEIGHTS["CO"] * co, 2), **co_meta},
             "AU": {"name": "Authenticity-Related Document Signals", "score": au, "weighted_contribution": round(CTFS_WEIGHTS["AU"] * au, 2), **au_meta},

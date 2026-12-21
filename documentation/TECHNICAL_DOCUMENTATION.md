@@ -44,7 +44,7 @@ Defined in `backend/models/tables.py` and migrated via `backend/database/migrati
 4. `JobDescriptions` (`id`, `created_by` FK, `title`, `department`, `raw_text`, `mandatory_skills`, `preferred_skills`, `optional_skills`, `min_experience_years`, `education_requirements`, `responsibilities`, `technical_qualifications`)
 5. `Skills` (`id`, `canonical_name` unique, `category`, `aliases_json`)
 6. `CandidateSkills` (`id`, `candidate_id` FK, `skill_id` FK, `raw_mention`, `source_section`, `extraction_confidence`, `is_manually_edited`)
-7. `CandidateEvidence` (`id`, `candidate_id` FK, `resume_id` FK, `skill_id` FK, `evidence_source`, `snippet`, `relevance_score`, `evidence_score`, `classification`, `explanation`, `assessment_label`)
+7. `CandidateEvidence` (`id`, `candidate_id` FK, `resume_id` FK, `job_id` FK, `skill_id` FK, `evidence_source`, `snippet`, `relevance_score`, `evidence_score`, `classification`, `explanation`, `assessment_label`)
 8. `MatchingResults` (`id`, `candidate_id` FK, `job_id` FK, all matching scores, matched/missing/related skills, `score_explanation`)
 9. `CTFSResults` (`id`, `candidate_id` FK, `job_id` FK, `matching_result_id` FK, `jf_score`, `se_score`, `er_score`, `co_score`, `au_score`, `total_ctfs`, `component_breakdown`, `missing_information`, `narrative_explanation`, `review_status`)
 10. `FairnessResults` (`id`, `job_id` FK, `dataset_name`, `protected_attribute`, `data_available`, `status_message`, `selection_rate_overall`, `demographic_parity_diff`, `equal_opportunity_diff`, `group_metrics_json`, `bias_alerts`, `mitigation_recommendations`)
@@ -81,8 +81,8 @@ Evaluates each candidate against a job opening via:
 2. **Requirement-Weighted TF-IDF ($T$):** Emphasizes mandatory skills ($3\times$) and preferred skills ($2\times$) over general prose.
 3. **Dense Semantic Similarity ($S$):** Cosine similarity between resume text and structured JD requirements/responsibilities.
 4. **Requirement Coverage ($M_{req}$):** Weighted across Mandatory ($0.65$), Preferred ($0.25$), and Optional ($0.10$), granting $0.5\times$ partial credit for cluster/semantically related skills while listing them transparently in `related_skills`.
-5. **Experience Relevance ($ER$) & Education Relevance ($ED$):** Combines duration ratio and responsibility semantic alignment; degree hierarchy and field relevance.
-6. **Overall Job Fit ($JF$):** $0.40 M_{req} + 0.30 S + 0.15 ER + 0.10 T + 0.05 ED$. Cosine similarity is explicitly documented as representational proximity, not employment probability.
+5. **Experience Relevance ($ER$) & Education Relevance ($ED$):** $ER$ combines duration ratio and responsibility semantic alignment (scored strictly in CTFS rather than inside $JF$ to avoid double-counting); $ED$ evaluates degree hierarchy and field relevance.
+6. **Overall Job Fit ($JF$):** $0.47 M_{req} + 0.35 S + 0.12 T + 0.06 ED$ (weights sum to $1.00$). Cosine similarity is explicitly documented as representational proximity, not employment probability.
 
 ---
 
@@ -121,7 +121,7 @@ Strictly separated into:
 ---
 
 ## 12. Experimental Setup
-Executed via `scripts/evaluate_experiments.py` on `datasets/benchmark_dataset.json` (`TrustHire-Bench-v1`: 2 job descriptions, 8 annotated resumes including keyword-stuffed resume `R4`, 23 evidence annotations, and synthetic `GroupA`/`GroupB` cohorts) using `sentence-transformers/all-MiniLM-L6-v2`.
+Executed via `scripts/evaluate_experiments.py` on `datasets/benchmark_dataset.json` (`TrustHire-Bench-v1.1`: 2 job descriptions, 10 annotated resumes including keyword-stuffed profile `R4` and certification/coursework graduate profiles `R9`–`R10`, 32 4-class evidence annotations, and synthetic `GroupA`/`GroupB` cohorts) using `sentence-transformers/all-MiniLM-L6-v2` and independent per-method timings under corrected non-double-counted `JF`/`CTFS` weights.
 
 ---
 

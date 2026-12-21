@@ -1,7 +1,12 @@
+from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
+from alembic import command
+from alembic.config import Config
+import jwt
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import inspect
 
 from backend.config import get_settings
 from backend.database.base import Base
@@ -43,8 +48,11 @@ def test_all_12_tables_registered() -> None:
         "FairnessResults",
         "SkillGapResults",
         "AuditLogs",
+        "RevokedTokens",
     }
     assert expected.issubset(set(Base.metadata.tables.keys()))
+    assert "job_id" in Base.metadata.tables["CandidateEvidence"].c
+    assert "created_by" in Base.metadata.tables["FairnessResults"].c
 
 
 def test_register_login_rbac_and_logout(client: TestClient) -> None:
@@ -131,3 +139,70 @@ def test_register_login_rbac_and_logout(client: TestClient) -> None:
     demo_resp = client.post("/api/v1/auth/demo-session")
     assert demo_resp.status_code == 200
     assert demo_resp.json()["user"]["email"] == "demo.recruiter@trusthire.ai"
+
+
+def test_jwt_tampered_and_expired_tokens_rejected(client: TestClient) -> None:
+    client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "jwtuser@trusthire.ai",
+            "full_name": "JWT User",
+            "password": "StrongPassword123!",
+            "role": "recruiter",
+        },
+    )
+    token = client.post(
+        "/api/v1/auth/login",
+        json={"email": "jwtuser@trusthire.ai", "password": "StrongPassword123!"},
+    ).json()["access_token"]
+
+    # Tampered signature rejected
+    tampered = token[:-4] + ("AAAA" if token[-4:] != "AAAA" else "BBBB")
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {tampered}"}).status_code == 401
+
+    # Expired JWT rejected
+    settings = get_settings()
+    expired = jwt.encode(
+        {
+            "sub": "1",
+            "email": "jwtuser@trusthire.ai",
+            "role": "recruiter",
+            "jti": "expired-test-jti",
+            "exp": datetime.now(timezone.utc) - timedelta(minutes=5),
+        },
+        settings.SECRET_KEY,
+        algorithm=settings.ALGORITHM,
+    )
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {expired}"}).status_code == 401
+
+    # Malformed token rejected
+    assert client.get("/api/v1/auth/me", headers={"Authorization": "Bearer not-a-jwt"}).status_code == 401
+
+
+def test_alembic_migrations_upgrade_and_downgrade_cleanly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mig_db = tmp_path / "alembic_check.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{mig_db}")
+    get_settings.cache_clear()
+    reset_engine()
+
+    try:
+        cfg = Config("backend/alembic.ini")
+        command.upgrade(cfg, "head")
+        insp = inspect(get_engine())
+        tables = set(insp.get_table_names())
+        assert {"Users", "Resumes", "CandidateEvidence", "FairnessResults", "RevokedTokens"}.issubset(tables)
+        ev_cols = {c["name"] for c in insp.get_columns("CandidateEvidence")}
+        assert "job_id" in ev_cols
+
+        # Reset engine connection pool before downgrade & re-upgrade on SQLite
+        reset_engine()
+        command.downgrade(cfg, "base")
+        command.upgrade(cfg, "head")
+        insp2 = inspect(get_engine())
+        assert "RevokedTokens" in set(insp2.get_table_names())
+        assert "job_id" in {c["name"] for c in insp2.get_columns("CandidateEvidence")}
+    finally:
+        reset_engine()
+        get_settings.cache_clear()

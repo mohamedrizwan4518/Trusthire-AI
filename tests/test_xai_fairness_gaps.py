@@ -197,3 +197,75 @@ def test_load_sample_workspace_pack_endpoint(client_with_token) -> None:
     pdata = preview.json()
     assert pdata["candidate_name"] == "Maya Lin"
     assert 0.0 <= pdata["ctfs"]["total_ctfs"] <= 100.0
+
+
+def test_cross_job_evidence_persistence_preserves_distinct_job_evaluations(client_with_token) -> None:
+    client, headers = client_with_token
+
+    cand_pdf = _pdf(
+        "Elena Brooks\nelena.brooks@example.com\n"
+        "Skills\nPython, PyTorch, FastAPI, Docker\n"
+        "Experience\nApplied AI Engineer - SynthLab | 2022 - 2025\n"
+        "- Built Python FastAPI APIs and PyTorch NLP pipelines in Docker.\n"
+        "Education\nB.Tech Computer Science, Tech Institute, 2022\n"
+    )
+    up = client.post(
+        "/api/v1/resumes/upload",
+        headers=headers,
+        files=[("files", ("elena.pdf", cand_pdf, "application/pdf"))],
+    )
+    assert up.status_code == 200
+    cid = up.json()[0]["candidate_id"]
+
+    job_ml = client.post(
+        "/api/v1/jobs",
+        headers=headers,
+        json={
+            "title": "Machine Learning Engineer",
+            "raw_text": "Machine Learning Engineer\nRequired:\n- Python, PyTorch, FastAPI\nPreferred:\n- Docker\n",
+        },
+    ).json()
+    job_fe = client.post(
+        "/api/v1/jobs",
+        headers=headers,
+        json={
+            "title": "Frontend TypeScript Engineer",
+            "raw_text": "Frontend TypeScript Engineer\nRequired:\n- TypeScript, React, Next.js\nPreferred:\n- Tailwind CSS\n",
+        },
+    ).json()
+
+    # Evaluate candidate on ML job first, then Frontend job second
+    eval_ml = client.post(f"/api/v1/analysis/jobs/{job_ml['id']}/evaluate", headers=headers, json={}).json()
+    eval_fe = client.post(f"/api/v1/analysis/jobs/{job_fe['id']}/evaluate", headers=headers, json={}).json()
+
+    ml_se_initial = eval_ml["results"][0]["ctfs"]["se_score"]
+    fe_se_initial = eval_fe["results"][0]["ctfs"]["se_score"]
+    assert ml_se_initial > fe_se_initial
+
+    # Re-fetch ML job rankings and dossier AFTER Frontend job evaluation:
+    # Job A's evidence MUST remain intact and MUST still match Job A's se_score!
+    rankings_ml = client.get(f"/api/v1/analysis/jobs/{job_ml['id']}/rankings", headers=headers).json()["results"]
+    dossier_ml = client.get(f"/api/v1/analysis/candidates/{cid}/jobs/{job_ml['id']}", headers=headers).json()
+    dossier_fe = client.get(f"/api/v1/analysis/candidates/{cid}/jobs/{job_fe['id']}", headers=headers).json()
+
+    assert rankings_ml[0]["evidence"]["overall_se_score"] == ml_se_initial
+    assert dossier_ml["evidence"]["overall_se_score"] == ml_se_initial
+    assert dossier_fe["evidence"]["overall_se_score"] == fe_se_initial
+
+    # Live-versus-persisted skills_evidence field & tier parity check
+    live_ml_items = {item["skill_name"]: item for item in eval_ml["results"][0]["evidence"]["skills_evidence"]}
+    persisted_ml_items = {item["skill_name"]: item for item in dossier_ml["evidence"]["skills_evidence"]}
+    ranked_ml_items = {item["skill_name"]: item for item in rankings_ml[0]["evidence"]["skills_evidence"]}
+    assert set(live_ml_items.keys()) == set(persisted_ml_items.keys()) == set(ranked_ml_items.keys())
+    for sk, live_item in live_ml_items.items():
+        assert set(live_item.keys()) == set(persisted_ml_items[sk].keys()) == set(ranked_ml_items[sk].keys())
+        assert live_item["job_relevance_tier"] == persisted_ml_items[sk]["job_relevance_tier"] == ranked_ml_items[sk]["job_relevance_tier"]
+    assert persisted_ml_items["PyTorch"]["job_relevance_tier"] == "mandatory"
+    assert persisted_ml_items["Docker"]["job_relevance_tier"] == "preferred"
+
+    ml_skills_ev = set(persisted_ml_items.keys())
+    fe_skills_ev = {item["skill_name"] for item in dossier_fe["evidence"]["skills_evidence"]}
+    assert "PyTorch" in ml_skills_ev
+    assert "TypeScript" not in ml_skills_ev
+    assert "TypeScript" in fe_skills_ev
+    assert "React" in fe_skills_ev

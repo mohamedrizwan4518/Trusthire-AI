@@ -8,7 +8,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from backend.ai.embeddings import get_embedding_backend_name
-from backend.api.deps import get_current_user
+from backend.api.deps import (
+    accessible_candidate_ids_query,
+    get_accessible_candidate_or_404,
+    get_accessible_job_or_404,
+    get_current_user,
+    is_admin,
+)
 from backend.config import get_settings
 from backend.database.session import get_db
 from backend.evidence.verifier import evaluate_skill_evidence
@@ -75,7 +81,13 @@ def run_quick_preview(
             jd_parsed["mandatory_skills"] + jd_parsed["preferred_skills"] + cand_skills
         )
     )
-    ev_res = evaluate_skill_evidence(cand_profile, skills_eval)
+    ev_res = evaluate_skill_evidence(
+        cand_profile,
+        skills_eval,
+        mandatory_skills=jd_parsed["mandatory_skills"],
+        preferred_skills=jd_parsed["preferred_skills"],
+        optional_skills=jd_parsed["optional_skills"],
+    )
     ctfs_res = compute_ctfs_score(cand_profile, payload.resume_text, match_res, ev_res)
     xai_res = generate_candidate_explanation(
         candidate_name=cand_profile["personal_info"].get("full_name"),
@@ -99,21 +111,40 @@ def run_quick_preview(
 
 @router.get("/overview")
 def get_overview(
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    candidates_count = db.query(Candidate).count()
-    resumes_count = db.query(Resume).count()
-    jobs_count = db.query(JobDescription).count()
-    evaluations_count = db.query(CTFSResult).count()
-    fairness_count = db.query(FairnessResult).count()
-
-    recent_ctfs = (
-        db.query(CTFSResult)
-        .order_by(CTFSResult.computed_at.desc())
-        .limit(8)
-        .all()
-    )
+    if is_admin(current_user):
+        candidates_count = db.query(Candidate).count()
+        resumes_count = db.query(Resume).count()
+        jobs_count = db.query(JobDescription).count()
+        evaluations_count = db.query(CTFSResult).count()
+        fairness_count = db.query(FairnessResult).count()
+        recent_ctfs = (
+            db.query(CTFSResult)
+            .order_by(CTFSResult.computed_at.desc())
+            .limit(8)
+            .all()
+        )
+    else:
+        cand_ids = accessible_candidate_ids_query(db, current_user)
+        job_ids = db.query(JobDescription.id).filter(JobDescription.created_by == current_user.id)
+        candidates_count = db.query(Candidate).filter(Candidate.id.in_(cand_ids)).count()
+        resumes_count = db.query(Resume).filter(Resume.uploaded_by == current_user.id).count()
+        jobs_count = db.query(JobDescription).filter(JobDescription.created_by == current_user.id).count()
+        evaluations_count = (
+            db.query(CTFSResult)
+            .filter(CTFSResult.candidate_id.in_(cand_ids), CTFSResult.job_id.in_(job_ids))
+            .count()
+        )
+        fairness_count = db.query(FairnessResult).filter(FairnessResult.created_by == current_user.id).count()
+        recent_ctfs = (
+            db.query(CTFSResult)
+            .filter(CTFSResult.candidate_id.in_(cand_ids), CTFSResult.job_id.in_(job_ids))
+            .order_by(CTFSResult.computed_at.desc())
+            .limit(8)
+            .all()
+        )
     recent_list = [
         {
             "ctfs_id": r.id,
@@ -152,14 +183,16 @@ def evaluate_candidates_for_job(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    job = db.query(JobDescription).filter(JobDescription.id == job_id).first()
-    if not job:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job description not found.")
+    job = get_accessible_job_or_404(db, job_id, current_user)
 
-    q = db.query(Candidate)
     if payload.candidate_ids:
-        q = q.filter(Candidate.id.in_(payload.candidate_ids))
-    candidates = q.all()
+        candidates = [
+            get_accessible_candidate_or_404(db, cid, current_user)
+            for cid in payload.candidate_ids
+        ]
+    else:
+        cand_ids = accessible_candidate_ids_query(db, current_user)
+        candidates = db.query(Candidate).filter(Candidate.id.in_(cand_ids)).all()
 
     if not candidates:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No candidates available to evaluate.")
@@ -204,17 +237,16 @@ def evaluate_candidates_for_job(
 @router.get("/jobs/{job_id}/rankings")
 def get_job_rankings(
     job_id: int,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    job = db.query(JobDescription).filter(JobDescription.id == job_id).first()
-    if not job:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job description not found.")
+    job = get_accessible_job_or_404(db, job_id, current_user)
 
+    ctfs_q = db.query(CTFSResult).filter(CTFSResult.job_id == job_id)
+    if not is_admin(current_user):
+        ctfs_q = ctfs_q.filter(CTFSResult.candidate_id.in_(accessible_candidate_ids_query(db, current_user)))
     ctfs_rows = (
-        db.query(CTFSResult)
-        .filter(CTFSResult.job_id == job_id)
-        .order_by(
+        ctfs_q.order_by(
             CTFSResult.total_ctfs.desc(),
             CTFSResult.jf_score.desc(),
             CTFSResult.se_score.desc(),
@@ -237,7 +269,7 @@ def get_job_rankings(
         )
         if not match_row or not gap_row:
             continue
-        ev_summary = load_persisted_evidence_summary(db, ctfs_row.candidate_id)
+        ev_summary = load_persisted_evidence_summary(db, ctfs_row.candidate_id, job_id=job_id)
         dossier = build_dossier_payload(ctfs_row.candidate, job, match_row, ctfs_row, gap_row, ev_summary)
         dossier["rank"] = idx
         dossiers.append(dossier)
@@ -249,13 +281,11 @@ def get_job_rankings(
 def get_candidate_job_dossier(
     candidate_id: int,
     job_id: int,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    cand = db.query(Candidate).filter(Candidate.id == candidate_id).first()
-    job = db.query(JobDescription).filter(JobDescription.id == job_id).first()
-    if not cand or not job:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Candidate or Job not found.")
+    cand = get_accessible_candidate_or_404(db, candidate_id, current_user)
+    job = get_accessible_job_or_404(db, job_id, current_user)
 
     ctfs_row = (
         db.query(CTFSResult)
@@ -277,7 +307,7 @@ def get_candidate_job_dossier(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Evaluation not yet computed for this candidate and job.",
         )
-    ev_summary = load_persisted_evidence_summary(db, candidate_id)
+    ev_summary = load_persisted_evidence_summary(db, candidate_id, job_id=job_id)
     return build_dossier_payload(cand, job, match_row, ctfs_row, gap_row, ev_summary)
 
 
@@ -292,6 +322,8 @@ def update_review_status(
     ctfs_row = db.query(CTFSResult).filter(CTFSResult.id == ctfs_id).first()
     if not ctfs_row:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="CTFS evaluation not found.")
+    get_accessible_job_or_404(db, ctfs_row.job_id, current_user)
+    get_accessible_candidate_or_404(db, ctfs_row.candidate_id, current_user)
 
     ctfs_row.review_status = payload.review_status
     db.commit()
@@ -312,18 +344,14 @@ def update_review_status(
 @router.post("/compare")
 def compare_candidates(
     payload: CompareCandidatesRequest,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    job = db.query(JobDescription).filter(JobDescription.id == payload.job_id).first()
-    if not job:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job description not found.")
+    job = get_accessible_job_or_404(db, payload.job_id, current_user)
 
     compared = []
     for cid in payload.candidate_ids:
-        cand = db.query(Candidate).filter(Candidate.id == cid).first()
-        if not cand:
-            continue
+        cand = get_accessible_candidate_or_404(db, cid, current_user)
         ctfs_row = (
             db.query(CTFSResult)
             .filter(CTFSResult.candidate_id == cid, CTFSResult.job_id == payload.job_id)
@@ -338,7 +366,7 @@ def compare_candidates(
                 .filter(SkillGapResult.candidate_id == cid, SkillGapResult.job_id == payload.job_id)
                 .first()
             )
-            ev_summary = load_persisted_evidence_summary(db, cid)
+            ev_summary = load_persisted_evidence_summary(db, cid, job_id=payload.job_id)
             dossier = build_dossier_payload(cand, job, match_row, ctfs_row, gap_row, ev_summary)
         compared.append(dossier)
 
@@ -421,7 +449,14 @@ def load_sample_workspace_pack(
     for filename, text in sample_resumes:
         pdf_bytes = _render_sample_pdf_bytes(text)
         extracted = extract_document_text(filename, pdf_bytes, max_size_bytes=settings.max_upload_bytes)
-        if db.query(Resume).filter(Resume.sha256_hash == extracted.sha256_hash).first():
+        if (
+            db.query(Resume)
+            .filter(
+                Resume.uploaded_by == current_user.id,
+                Resume.sha256_hash == extracted.sha256_hash,
+            )
+            .first()
+        ):
             continue
 
         parsed = parse_resume_text(extracted.text, used_ocr=extracted.used_ocr)
@@ -501,7 +536,14 @@ def load_sample_workspace_pack(
 
     created_jobs: List[JobDescription] = []
     for title, dept, raw_text in sample_jds:
-        existing_job = db.query(JobDescription).filter(JobDescription.title == title).first()
+        existing_job = (
+            db.query(JobDescription)
+            .filter(
+                JobDescription.created_by == current_user.id,
+                JobDescription.title == title,
+            )
+            .first()
+        )
         if existing_job:
             created_jobs.append(existing_job)
             continue
@@ -525,8 +567,9 @@ def load_sample_workspace_pack(
 
     db.commit()
 
-    # Evaluate all candidates against sample jobs
-    all_candidates = db.query(Candidate).all()
+    # Evaluate only current user's candidates against their sample jobs
+    cand_ids = accessible_candidate_ids_query(db, current_user)
+    all_candidates = db.query(Candidate).filter(Candidate.id.in_(cand_ids)).all()
     evaluated_pairs = 0
     for job_row in created_jobs:
         for cand in all_candidates:
@@ -535,8 +578,14 @@ def load_sample_workspace_pack(
             run_full_candidate_evaluation(db, cand, job_row)
             evaluated_pairs += 1
 
-    # Seed one transparent synthetic fairness audit if none exists yet
-    if db.query(FairnessResult).count() == 0:
+    # Seed one transparent synthetic fairness audit for this user if none exists yet
+    has_user_fairness = (
+        db.query(FairnessResult)
+        .filter(FairnessResult.created_by == current_user.id)
+        .count()
+        > 0
+    )
+    if not has_user_fairness:
         fair_res = evaluate_fairness(
             records=[
                 {"protected_group": "Cohort A", "score": 82.0, "qualified": 1},
@@ -552,6 +601,7 @@ def load_sample_workspace_pack(
         )
         db.add(
             FairnessResult(
+                created_by=current_user.id,
                 job_id=created_jobs[0].id if created_jobs else None,
                 dataset_name=fair_res["dataset_name"],
                 protected_attribute=fair_res["protected_attribute"],

@@ -1,11 +1,11 @@
 {
   "dataset_metadata": {
-    "name": "TrustHire-Bench-v1",
-    "description": "Synthetic, human-annotated benchmark dataset for reproducible evaluation of Keyword, TF-IDF, Semantic, Evidence Verification, CTFS, and Fairness modules.",
+    "name": "TrustHire-Bench-v1.1",
+    "description": "Synthetic, human-annotated benchmark dataset for reproducible evaluation of Keyword, TF-IDF, Semantic, 4-Class Evidence Verification, CTFS, and Fairness modules.",
     "split": "benchmark_test_split",
     "num_jobs": 2,
-    "num_resumes": 8,
-    "notes": "Protected group tags (GroupA, GroupB) are synthetic evaluation labels used strictly for fairness audit testing and never used in scoring."
+    "num_resumes": 10,
+    "notes": "Protected group tags (GroupA, GroupB) are synthetic evaluation labels used strictly for fairness audit testing and never used in scoring. Small synthetic cohort (n=10 resumes, 2 jobs) intended for reproducible functional validation rather than population-level generalization."
   },
   "jobs": [
     {
@@ -75,6 +75,31 @@
       "text": "Candidate R8\nr8@example.com\nSkills\nJava, Spring Boot, MySQL, Python\nExperience\nBackend Engineer - BankSys | 2022 - 2025\n- Implemented Java Spring Boot services using MySQL.\nEducation\nB.E. Computer Engineering, Valley Institute, 2022\n",
       "relevance_labels": {"J1": 0, "J2": 0},
       "evidence_annotations": {"Java": "Strong Evidence", "MySQL": "Strong Evidence", "Python": "No Supporting Evidence Found"}
+    },
+    {
+      "resume_id": "R9",
+      "protected_group": "GroupA",
+      "text": "Candidate R9\nr9@example.com\nSkills\nPython, Scikit-learn, TensorFlow, Docker, PyTorch, Natural Language Processing\nProjects\nCustomer Churn Notebook\n- Implemented Scikit-learn model pipeline.\nCertifications\n- TensorFlow Developer Certificate\n- Docker Essentials Certificate\nEducation\nB.Tech Computer Science (Natural Language Processing specialization), Metro Tech, 2024\n",
+      "relevance_labels": {"J1": 1, "J2": 0},
+      "evidence_annotations": {
+        "Scikit-learn": "Moderate Evidence",
+        "TensorFlow": "Moderate Evidence",
+        "Docker": "Moderate Evidence",
+        "Natural Language Processing": "Limited Evidence",
+        "PyTorch": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "R10",
+      "protected_group": "GroupB",
+      "text": "Candidate R10\nr10@example.com\nSkills\nTypeScript, React, Tailwind CSS, JavaScript, Node.js, PostgreSQL\nProjects\nPortfolio Dashboard\n- Designed TypeScript UI components.\nCertifications\n- Meta React Developer Certificate\nEducation\nB.Sc Information Technology (Web JavaScript Systems), Harbor College, 2024\n",
+      "relevance_labels": {"J1": 0, "J2": 1},
+      "evidence_annotations": {
+        "TypeScript": "Moderate Evidence",
+        "React": "Moderate Evidence",
+        "JavaScript": "Limited Evidence",
+        "Node.js": "No Supporting Evidence Found"
+      }
     }
   ]
 }

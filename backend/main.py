@@ -37,13 +37,18 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    cors_kwargs = dict(
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+    if settings.CORS_ORIGIN_REGEX:
+        cors_kwargs["allow_origin_regex"] = settings.CORS_ORIGIN_REGEX
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origin_list,
-        allow_origin_regex=r"https://.*\.(trycloudflare\.com|vercel\.app|onrender\.com)",
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        **cors_kwargs,
     )
 
     app.include_router(auth_router, prefix=settings.API_V1_PREFIX)

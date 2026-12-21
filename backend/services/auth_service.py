@@ -7,10 +7,24 @@ import jwt
 from sqlalchemy.orm import Session
 
 from backend.config import get_settings
-from backend.models.tables import User
+from backend.models.tables import RevokedToken, User
 
-# In-memory revoked token JTIs for explicit logout invalidation within process lifetime
+# L1 in-memory cache paired with persistent DB RevokedTokens table
 _REVOKED_JTIS: set[str] = set()
+
+
+def mask_email(email: Optional[str]) -> Optional[str]:
+    """Redact local-part characters of an email address for non-detail views and exports."""
+    if not email or "@" not in email:
+        return email
+    local, domain = email.split("@", 1)
+    if len(local) <= 1:
+        masked_local = "*"
+    elif len(local) == 2:
+        masked_local = local[0] + "*"
+    else:
+        masked_local = local[:2] + "*" * min(4, len(local) - 2)
+    return f"{masked_local}@{domain}"
 
 
 def hash_password(plain_password: str) -> str:
@@ -44,19 +58,30 @@ def create_access_token(user: User) -> tuple[str, int]:
     return token, expire_minutes
 
 
-def decode_access_token(token: str) -> Optional[dict]:
+def is_token_revoked(jti: str, db: Optional[Session] = None) -> bool:
+    if jti in _REVOKED_JTIS:
+        return True
+    if db is not None:
+        exists = db.query(RevokedToken.id).filter(RevokedToken.jti == jti).first()
+        if exists is not None:
+            _REVOKED_JTIS.add(jti)
+            return True
+    return False
+
+
+def decode_access_token(token: str, db: Optional[Session] = None) -> Optional[dict]:
     settings = get_settings()
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         jti = payload.get("jti")
-        if jti and jti in _REVOKED_JTIS:
+        if jti and is_token_revoked(jti, db=db):
             return None
         return payload
     except jwt.PyJWTError:
         return None
 
 
-def revoke_token(token: str) -> None:
+def revoke_token(token: str, db: Optional[Session] = None) -> None:
     settings = get_settings()
     try:
         payload = jwt.decode(
@@ -68,6 +93,17 @@ def revoke_token(token: str) -> None:
         jti = payload.get("jti")
         if jti:
             _REVOKED_JTIS.add(jti)
+            if db is not None:
+                existing = db.query(RevokedToken).filter(RevokedToken.jti == jti).first()
+                if not existing:
+                    exp_ts = payload.get("exp")
+                    expires_at = (
+                        datetime.fromtimestamp(exp_ts, tz=timezone.utc)
+                        if isinstance(exp_ts, (int, float))
+                        else None
+                    )
+                    db.add(RevokedToken(jti=jti, expires_at=expires_at))
+                    db.commit()
     except jwt.PyJWTError:
         pass
 

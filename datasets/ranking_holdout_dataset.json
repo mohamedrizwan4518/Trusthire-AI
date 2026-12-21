@@ -1,0 +1,854 @@
+{
+  "dataset_metadata": {
+    "name": "TrustHire-Rank-Holdout-v1",
+    "version": "1.0",
+    "is_synthetic": true,
+    "num_jobs": 6,
+    "num_resumes": 50,
+    "num_pairs": 300,
+    "domains": [
+      "D1: Applied ML & NLP",
+      "D2: Full-Stack TypeScript",
+      "D3: Cloud & DevOps",
+      "D4: Data Engineering",
+      "D5: Backend Microservices",
+      "D6: Data Science & BI"
+    ],
+    "description": "Unseen author-constructed multi-domain synthetic ranking holdout dataset (50 resumes x 6 jobs = 300 pairs) disjoint from TrustHire-Bench-v1.1 and TrustHire-Evidence-Holdout-v1.",
+    "ground_truth_rubric": "Grade 2 (Highly Relevant): >=75% mandatory skills substantiated inside practical sections (Experience/Internships/Projects/Certifications; never Skills lists or Coursework) AND (non-internship domain work >= max(0.5, 0.75*min_exp) when min_exp>0, OR Work or Intern+Project when min_exp=0). Grade 1 (Moderately/Viably Relevant): (< Grade 2) AND either >=75% mandatory skills in practical sections with <=1.0 yr domain work (grad/career-changer) OR >=50% exact/related mandatory + >=1 preferred in work. Grade 0 (Irrelevant/Unsubstantiated): <50% mandatory skills substantiated practically.",
+    "authorship_disclosure": "All resumes, job descriptions, and relevance grades (0, 1, 2) are author-constructed synthetic judgments assigned prior to model execution; they are NOT independent real-world recruiter annotations."
+  },
+  "jobs": [
+    {
+      "job_id": "JH1",
+      "domain": "Applied ML & NLP",
+      "title": "Applied NLP & ML Engineer",
+      "min_experience_years": 2.0,
+      "mandatory_skills": [
+        "Python",
+        "PyTorch",
+        "Scikit-learn",
+        "Natural Language Processing"
+      ],
+      "preferred_skills": [
+        "Hugging Face",
+        "FastAPI",
+        "Docker"
+      ],
+      "optional_skills": [
+        "MLflow"
+      ],
+      "raw_text": "Applied NLP & ML Engineer\nDepartment: Language Intelligence\nResponsibilities:\n- Architect and fine-tune PyTorch transformer models for Natural Language Processing.\n- Train Scikit-learn ranking pipelines in Python and deploy FastAPI services in Docker.\nRequired:\n- 2+ years of relevant experience in Python, PyTorch, Scikit-learn, and Natural Language Processing.\n- Bachelor's or Master's degree in Computer Science.\nPreferred:\n- Hugging Face, FastAPI, Docker\nOptional:\n- MLflow\n"
+    },
+    {
+      "job_id": "JH2",
+      "domain": "Full-Stack TypeScript",
+      "title": "Full-Stack TypeScript Developer",
+      "min_experience_years": 2.0,
+      "mandatory_skills": [
+        "TypeScript",
+        "React",
+        "Node.js",
+        "PostgreSQL"
+      ],
+      "preferred_skills": [
+        "Next.js",
+        "Tailwind CSS",
+        "Docker"
+      ],
+      "optional_skills": [
+        "Agile"
+      ],
+      "raw_text": "Full-Stack TypeScript Developer\nDepartment: Web Platform\nResponsibilities:\n- Build responsive React and Next.js interfaces in TypeScript styled with Tailwind CSS.\n- Implement Node.js backend services backed by PostgreSQL and Docker.\nRequired:\n- 2+ years of relevant experience with TypeScript, React, Node.js, and PostgreSQL.\n- Bachelor's degree in Computer Science or Software Engineering.\nPreferred:\n- Next.js, Tailwind CSS, Docker\nOptional:\n- Agile\n"
+    },
+    {
+      "job_id": "JH3",
+      "domain": "Cloud & DevOps",
+      "title": "Cloud Infrastructure & DevOps Engineer",
+      "min_experience_years": 3.0,
+      "mandatory_skills": [
+        "AWS",
+        "Kubernetes",
+        "Docker",
+        "Terraform",
+        "CI/CD"
+      ],
+      "preferred_skills": [
+        "Linux",
+        "Jenkins",
+        "Bash"
+      ],
+      "optional_skills": [
+        "DevOps"
+      ],
+      "raw_text": "Cloud Infrastructure & DevOps Engineer\nDepartment: Platform Reliability\nResponsibilities:\n- Provision multi-account AWS infrastructure using Terraform and operate Kubernetes clusters.\n- Harden Linux environments, automate CI/CD pipelines with Jenkins and Bash, and package services in Docker.\nRequired:\n- 3+ years of relevant experience in AWS, Kubernetes, Docker, Terraform, and CI/CD.\n- Bachelor's degree in Computer Science or Engineering.\nPreferred:\n- Linux, Jenkins, Bash\nOptional:\n- DevOps\n"
+    },
+    {
+      "job_id": "JH4",
+      "domain": "Data Engineering",
+      "title": "Junior Data Pipeline Engineer",
+      "min_experience_years": 0.0,
+      "mandatory_skills": [
+        "Python",
+        "SQL",
+        "Apache Spark",
+        "PostgreSQL"
+      ],
+      "preferred_skills": [
+        "Apache Kafka",
+        "AWS",
+        "Docker"
+      ],
+      "optional_skills": [
+        "Data Engineering"
+      ],
+      "raw_text": "Junior Data Pipeline Engineer\nDepartment: Core Data\nResponsibilities:\n- Develop batch and streaming ETL jobs using Python, SQL, and Apache Spark.\n- Manage PostgreSQL warehouse schemas, Apache Kafka ingestion, and Dockerized AWS jobs.\nRequired:\n- Python, SQL, Apache Spark, and PostgreSQL.\n- Bachelor's degree in Computer Science or Data Science.\nPreferred:\n- Apache Kafka, AWS, Docker\nOptional:\n- Data Engineering\n"
+    },
+    {
+      "job_id": "JH5",
+      "domain": "Backend Microservices",
+      "title": "Java & Microservices Backend Engineer",
+      "min_experience_years": 2.0,
+      "mandatory_skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST API",
+        "PostgreSQL"
+      ],
+      "preferred_skills": [
+        "Redis",
+        "Docker",
+        "Go"
+      ],
+      "optional_skills": [
+        "CI/CD"
+      ],
+      "raw_text": "Java & Microservices Backend Engineer\nDepartment: Financial Systems\nResponsibilities:\n- Design fault-tolerant Java and Spring Boot Microservices exposing REST API endpoints.\n- Optimize PostgreSQL and Redis persistence and deploy containers using Docker.\nRequired:\n- 2+ years of relevant experience in Java, Spring Boot, Microservices, REST API, and PostgreSQL.\n- Bachelor's degree in Software Engineering or Computer Science.\nPreferred:\n- Redis, Docker, Go\nOptional:\n- CI/CD\n"
+    },
+    {
+      "job_id": "JH6",
+      "domain": "Data Science & BI",
+      "title": "Applied Data Analyst & BI Scientist",
+      "min_experience_years": 1.0,
+      "mandatory_skills": [
+        "SQL",
+        "Pandas",
+        "NumPy",
+        "Scikit-learn",
+        "Power BI"
+      ],
+      "preferred_skills": [
+        "Python",
+        "MySQL",
+        "Tableau"
+      ],
+      "optional_skills": [
+        "Communication"
+      ],
+      "raw_text": "Applied Data Analyst & BI Scientist\nDepartment: Decision Analytics\nResponsibilities:\n- Clean and model business datasets using SQL, Pandas, NumPy, and Scikit-learn.\n- Publish executive Power BI and Tableau dashboards over MySQL analytics marts.\nRequired:\n- 1+ year of relevant experience with SQL, Pandas, NumPy, Scikit-learn, and Power BI.\n- Bachelor's degree in Data Science, Mathematics, or Computer Science.\nPreferred:\n- Python, MySQL, Tableau\nOptional:\n- Communication\n"
+    }
+  ],
+  "resumes": [
+    {
+      "resume_id": "RH01",
+      "archetype": "S1_ExperiencedRich",
+      "primary_domain": "D1",
+      "text": "Aarav Kulkarni\naarav.kulkarni.01@synthetic-holdout.example\nSkills\nPython, PyTorch, Scikit-learn, Natural Language Processing, Hugging Face, FastAPI, Docker\nExperience\nSenior NLP Engineer - LexiCore AI | 2021 - 2025\n- Built Natural Language Processing pipelines in Python using PyTorch and Hugging Face.\n- Trained Scikit-learn classifiers served over FastAPI endpoints inside Docker containers.\nProjects\nMultilingual Document Triage\n- Built Natural Language Processing pipelines in Python using PyTorch and Hugging Face.\nCertifications\nDeep Learning & PyTorch Specialization\nEducation\nB.Tech Computer Science, Metro Technical Institute, 2020\n",
+      "relevance_labels": {
+        "JH1": 2,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH02",
+      "archetype": "S2_ExperiencedConcise",
+      "primary_domain": "D1",
+      "text": "Meera Kapoor\nmeera.kapoor.02@synthetic-holdout.example\nSkills\nPython, PyTorch, Scikit-learn, Natural Language Processing, Hugging Face, FastAPI, Docker\nExperience\nSenior NLP Engineer - LexiCore AI | 2022 - 2025\n- Built Natural Language Processing pipelines in Python using PyTorch and Hugging Face.\n- Trained Scikit-learn classifiers served over FastAPI endpoints inside Docker containers.\nEducation\nB.Tech Computer Science, State Engineering University, 2022\n",
+      "relevance_labels": {
+        "JH1": 2,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH03",
+      "archetype": "G1_StrongGrad_InternProj",
+      "primary_domain": "D1",
+      "text": "Kabir Trivedi\nkabir.trivedi.03@synthetic-holdout.example\nSkills\nPython, PyTorch, Scikit-learn, Natural Language Processing, Hugging Face, FastAPI, Docker\nInternships\nNLP Research Intern - VerbaLab | Jan 2025 - Jun 2025\n- Built Natural Language Processing pipelines in Python using PyTorch and Hugging Face.\nProjects\nSemantic Reranking Service\n- Trained Scikit-learn classifiers served over FastAPI endpoints inside Docker containers.\nCertifications\nDeep Learning & PyTorch Specialization\nEducation\nB.Tech Computer Science, National Tech University, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 1,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH04",
+      "archetype": "G2_Grad_ProjectsOnly",
+      "primary_domain": "D1",
+      "text": "Ananya Tiwari\nananya.tiwari.04@synthetic-holdout.example\nSkills\nPython, PyTorch, Scikit-learn, Natural Language Processing\nProjects\nMultilingual Document Triage\n- Built Natural Language Processing pipelines in Python using PyTorch and Hugging Face.\nSemantic Reranking Service\n- Trained Scikit-learn classifiers served over FastAPI endpoints inside Docker containers.\nEducation\nB.Tech Computer Science, Harbor Polytechnic, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 1,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH05",
+      "archetype": "M1_MidPartial",
+      "primary_domain": "D1",
+      "text": "Dev Iyer\ndev.iyer.05@synthetic-holdout.example\nSkills\nPython, PyTorch, Docker\nExperience\nAssociate Engineer - HorizonTech | 2023 - 2025\n- Delivered production modules using Python and PyTorch with Docker.\n- Focused on Computer Vision classification and REST services.\nEducation\nB.Tech Computer Science, Regional Institute, 2023\n",
+      "relevance_labels": {
+        "JH1": 1,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH06",
+      "archetype": "C1_CareerChanger",
+      "primary_domain": "D1",
+      "text": "Sana Malhotra\nsana.malhotra.06@synthetic-holdout.example\nSkills\nPython, PyTorch, Scikit-learn, Natural Language Processing, Hugging Face, FastAPI, Docker, Project Management\nExperience\nQuality Operations Specialist - Meridian Logistics | 2021 - 2024\n- Coordinated release checklists, stakeholder communications, and operational compliance workflows.\nProjects\nMultilingual Document Triage\n- Built Natural Language Processing pipelines in Python using PyTorch and Hugging Face.\nSemantic Reranking Service\n- Trained Scikit-learn classifiers served over FastAPI endpoints inside Docker containers.\nCertifications\nDeep Learning & PyTorch Specialization\nEducation\nB.Tech Computer Science, Central College, 2021\n",
+      "relevance_labels": {
+        "JH1": 1,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH07",
+      "archetype": "K1_KeywordStuffed",
+      "primary_domain": "D1",
+      "text": "Rohan Shetty\nrohan.shetty.07@synthetic-holdout.example\nSkills\nPython, PyTorch, Scikit-learn, Natural Language Processing, Hugging Face, FastAPI, Docker\nEducation\nB.A. General Studies, Valley University, 2024\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH08",
+      "archetype": "W1_CourseworkOnly",
+      "primary_domain": "D1",
+      "text": "Ishita Nair\nishita.nair.08@synthetic-holdout.example\nSkills\nPython, PyTorch, Scikit-learn, Natural Language Processing\nEducation\nB.Tech Computer Science, Crest University, 2022 - 2026\nCoursework: Natural Language Processing, PyTorch Neural Systems, Scikit-learn Modeling, Python Labs.\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH09",
+      "archetype": "S1_ExperiencedRich",
+      "primary_domain": "D2",
+      "text": "Vikram Joshi\nvikram.joshi.09@synthetic-holdout.example\nSkills\nTypeScript, React, Node.js, PostgreSQL, Next.js, Tailwind CSS, Docker\nExperience\nFull-Stack Software Engineer - Arcadia Web | 2021 - 2025\n- Engineered React and Next.js client views in TypeScript styled with Tailwind CSS.\n- Built Node.js REST servers backed by PostgreSQL tables and Docker Compose.\nProjects\nCollaborative Issue Board\n- Engineered React and Next.js client views in TypeScript styled with Tailwind CSS.\nCertifications\nFull-Stack TypeScript & React Certificate\nEducation\nB.S. Software Engineering, Metro Technical Institute, 2020\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 2,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH10",
+      "archetype": "S2_ExperiencedConcise",
+      "primary_domain": "D2",
+      "text": "Niharika Sethi\nniharika.sethi.10@synthetic-holdout.example\nSkills\nTypeScript, React, Node.js, PostgreSQL, Next.js, Tailwind CSS, Docker\nExperience\nFull-Stack Software Engineer - Arcadia Web | 2022 - 2025\n- Engineered React and Next.js client views in TypeScript styled with Tailwind CSS.\n- Built Node.js REST servers backed by PostgreSQL tables and Docker Compose.\nEducation\nB.S. Software Engineering, State Engineering University, 2022\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 2,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH11",
+      "archetype": "G1_StrongGrad_InternProj",
+      "primary_domain": "D2",
+      "text": "Karan Chopra\nkaran.chopra.11@synthetic-holdout.example\nSkills\nTypeScript, React, Node.js, PostgreSQL, Next.js, Tailwind CSS, Docker\nInternships\nFrontend TypeScript Intern - PixelForge | Jan 2025 - Jun 2025\n- Engineered React and Next.js client views in TypeScript styled with Tailwind CSS.\nProjects\nWorkspace Telemetry API\n- Built Node.js REST servers backed by PostgreSQL tables and Docker Compose.\nCertifications\nFull-Stack TypeScript & React Certificate\nEducation\nB.S. Software Engineering, National Tech University, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 1,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH12",
+      "archetype": "G2_Grad_ProjectsOnly",
+      "primary_domain": "D2",
+      "text": "Zoya Chatterjee\nzoya.chatterjee.12@synthetic-holdout.example\nSkills\nTypeScript, React, Node.js, PostgreSQL\nProjects\nCollaborative Issue Board\n- Engineered React and Next.js client views in TypeScript styled with Tailwind CSS.\nWorkspace Telemetry API\n- Built Node.js REST servers backed by PostgreSQL tables and Docker Compose.\nEducation\nB.S. Software Engineering, Harbor Polytechnic, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 1,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH13",
+      "archetype": "M1_MidPartial",
+      "primary_domain": "D2",
+      "text": "Aditya Bose\naditya.bose.13@synthetic-holdout.example\nSkills\nTypeScript, React, Docker\nExperience\nAssociate Engineer - HorizonTech | 2023 - 2025\n- Delivered production modules using TypeScript and React with Docker.\n- Focused on client SPAs and GraphQL integration.\nEducation\nB.S. Software Engineering, Regional Institute, 2023\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 1,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH14",
+      "archetype": "C1_CareerChanger",
+      "primary_domain": "D2",
+      "text": "Pooja Choudhary\npooja.choudhary.14@synthetic-holdout.example\nSkills\nTypeScript, React, Node.js, PostgreSQL, Next.js, Tailwind CSS, Docker, Project Management\nExperience\nQuality Operations Specialist - Meridian Logistics | 2021 - 2024\n- Coordinated release checklists, stakeholder communications, and operational compliance workflows.\nProjects\nCollaborative Issue Board\n- Engineered React and Next.js client views in TypeScript styled with Tailwind CSS.\nWorkspace Telemetry API\n- Built Node.js REST servers backed by PostgreSQL tables and Docker Compose.\nCertifications\nFull-Stack TypeScript & React Certificate\nEducation\nB.S. Software Engineering, Central College, 2021\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 1,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH15",
+      "archetype": "K1_KeywordStuffed",
+      "primary_domain": "D2",
+      "text": "Siddharth Bhat\nsiddharth.bhat.15@synthetic-holdout.example\nSkills\nTypeScript, React, Node.js, PostgreSQL, Next.js, Tailwind CSS, Docker\nEducation\nB.A. General Studies, Valley University, 2024\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH16",
+      "archetype": "W1_CourseworkOnly",
+      "primary_domain": "D2",
+      "text": "Tanvi Rao\ntanvi.rao.16@synthetic-holdout.example\nSkills\nTypeScript, React, Node.js, PostgreSQL\nEducation\nB.S. Software Engineering, Crest University, 2022 - 2026\nCoursework: React Web UI, TypeScript Compilers, Node.js Backends, PostgreSQL Systems.\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH17",
+      "archetype": "S1_ExperiencedRich",
+      "primary_domain": "D3",
+      "text": "Nikhil Agarwal\nnikhil.agarwal.17@synthetic-holdout.example\nSkills\nAWS, Kubernetes, Docker, Terraform, CI/CD, Linux, Jenkins, Bash\nExperience\nSenior Cloud DevOps Engineer - StratosInfra | 2021 - 2025\n- Automated AWS and Kubernetes infrastructure with Terraform modules on Linux.\n- Configured Docker build agents, CI/CD workflows, Jenkins jobs, and Bash health scripts.\nProjects\nMulti-Region Cluster Provisioner\n- Automated AWS and Kubernetes infrastructure with Terraform modules on Linux.\nCertifications\nAWS Certified Solutions Architect & Kubernetes Admin\nEducation\nB.E. Cloud Computing, Metro Technical Institute, 2020\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 2,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH18",
+      "archetype": "S2_ExperiencedConcise",
+      "primary_domain": "D3",
+      "text": "Rhea Bansal\nrhea.bansal.18@synthetic-holdout.example\nSkills\nAWS, Kubernetes, Docker, Terraform, CI/CD, Linux, Jenkins, Bash\nExperience\nSenior Cloud DevOps Engineer - StratosInfra | 2022 - 2025\n- Automated AWS and Kubernetes infrastructure with Terraform modules on Linux.\n- Configured Docker build agents, CI/CD workflows, Jenkins jobs, and Bash health scripts.\nEducation\nB.E. Cloud Computing, State Engineering University, 2022\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 2,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH19",
+      "archetype": "G1_StrongGrad_InternProj",
+      "primary_domain": "D3",
+      "text": "Arjun Menon\narjun.menon.19@synthetic-holdout.example\nSkills\nAWS, Kubernetes, Docker, Terraform, CI/CD, Linux, Jenkins, Bash\nInternships\nSite Reliability Intern - CloudPulse | Jan 2025 - Jun 2025\n- Automated AWS and Kubernetes infrastructure with Terraform modules on Linux.\nProjects\nZero-Downtime Delivery Runner\n- Configured Docker build agents, CI/CD workflows, Jenkins jobs, and Bash health scripts.\nCertifications\nAWS Certified Solutions Architect & Kubernetes Admin\nEducation\nB.E. Cloud Computing, National Tech University, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 1,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH20",
+      "archetype": "G2_Grad_ProjectsOnly",
+      "primary_domain": "D3",
+      "text": "Kavya Saxena\nkavya.saxena.20@synthetic-holdout.example\nSkills\nAWS, Kubernetes, Docker, Terraform, CI/CD\nProjects\nMulti-Region Cluster Provisioner\n- Automated AWS and Kubernetes infrastructure with Terraform modules on Linux.\nZero-Downtime Delivery Runner\n- Configured Docker build agents, CI/CD workflows, Jenkins jobs, and Bash health scripts.\nEducation\nB.E. Cloud Computing, Harbor Polytechnic, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 1,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH21",
+      "archetype": "M1_MidPartial",
+      "primary_domain": "D3",
+      "text": "Pranav Srinivasan\npranav.srinivasan.21@synthetic-holdout.example\nSkills\nAWS, Docker, CI/CD, Linux\nExperience\nAssociate Engineer - HorizonTech | 2023 - 2025\n- Delivered production modules using AWS and Docker and CI/CD with Linux.\n- Focused on EC2 deployments and release pipelines on Linux.\nEducation\nB.E. Cloud Computing, Regional Institute, 2023\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 1,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH22",
+      "archetype": "C1_CareerChanger",
+      "primary_domain": "D3",
+      "text": "Nandini Deshmukh\nnandini.deshmukh.22@synthetic-holdout.example\nSkills\nAWS, Kubernetes, Docker, Terraform, CI/CD, Linux, Jenkins, Bash, Project Management\nExperience\nQuality Operations Specialist - Meridian Logistics | 2021 - 2024\n- Coordinated release checklists, stakeholder communications, and operational compliance workflows.\nProjects\nMulti-Region Cluster Provisioner\n- Automated AWS and Kubernetes infrastructure with Terraform modules on Linux.\nZero-Downtime Delivery Runner\n- Configured Docker build agents, CI/CD workflows, Jenkins jobs, and Bash health scripts.\nCertifications\nAWS Certified Solutions Architect & Kubernetes Admin\nEducation\nB.E. Cloud Computing, Central College, 2021\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 1,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH23",
+      "archetype": "K1_KeywordStuffed",
+      "primary_domain": "D3",
+      "text": "Varun Verma\nvarun.verma.23@synthetic-holdout.example\nSkills\nAWS, Kubernetes, Docker, Terraform, CI/CD, Linux, Jenkins, Bash\nEducation\nB.A. General Studies, Valley University, 2024\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH24",
+      "archetype": "W1_CourseworkOnly",
+      "primary_domain": "D3",
+      "text": "Divya Banerjee\ndivya.banerjee.24@synthetic-holdout.example\nSkills\nAWS, Kubernetes, Docker, Terraform, CI/CD\nEducation\nB.E. Cloud Computing, Crest University, 2022 - 2026\nCoursework: AWS Architecture, Kubernetes Orchestration, Terraform Automation, CI/CD with Docker.\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH25",
+      "archetype": "S1_ExperiencedRich",
+      "primary_domain": "D4",
+      "text": "Harsh Kulkarni\nharsh.kulkarni.25@synthetic-holdout.example\nSkills\nPython, SQL, Apache Spark, PostgreSQL, Apache Kafka, AWS, Docker\nExperience\nData Platform Engineer - StreamFlow Data | 2021 - 2025\n- Built distributed Apache Spark jobs in Python reading Apache Kafka streams into PostgreSQL.\n- Authored incremental SQL pipelines packaged with Docker on AWS.\nProjects\nClickstream ETL Pipeline\n- Built distributed Apache Spark jobs in Python reading Apache Kafka streams into PostgreSQL.\nCertifications\nApache Spark & Cloud Data Engineering Certificate\nEducation\nB.Tech Data Engineering, Metro Technical Institute, 2020\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 2,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH26",
+      "archetype": "S2_ExperiencedConcise",
+      "primary_domain": "D4",
+      "text": "Shreya Kapoor\nshreya.kapoor.26@synthetic-holdout.example\nSkills\nPython, SQL, Apache Spark, PostgreSQL, Apache Kafka, AWS, Docker\nExperience\nData Platform Engineer - StreamFlow Data | 2022 - 2025\n- Built distributed Apache Spark jobs in Python reading Apache Kafka streams into PostgreSQL.\n- Authored incremental SQL pipelines packaged with Docker on AWS.\nEducation\nB.Tech Data Engineering, State Engineering University, 2022\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 2,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH27",
+      "archetype": "G1_StrongGrad_InternProj",
+      "primary_domain": "D4",
+      "text": "Yash Trivedi\nyash.trivedi.27@synthetic-holdout.example\nSkills\nPython, SQL, Apache Spark, PostgreSQL, Apache Kafka, AWS, Docker\nInternships\nData Engineering Intern - MetricGrid | Jan 2025 - Jun 2025\n- Built distributed Apache Spark jobs in Python reading Apache Kafka streams into PostgreSQL.\nProjects\nSQL Warehouse Aggregator\n- Authored incremental SQL pipelines packaged with Docker on AWS.\nCertifications\nApache Spark & Cloud Data Engineering Certificate\nEducation\nB.Tech Data Engineering, National Tech University, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 2,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH28",
+      "archetype": "G2_Grad_ProjectsOnly",
+      "primary_domain": "D4",
+      "text": "Aisha Tiwari\naisha.tiwari.28@synthetic-holdout.example\nSkills\nPython, SQL, Apache Spark, PostgreSQL\nProjects\nClickstream ETL Pipeline\n- Built distributed Apache Spark jobs in Python reading Apache Kafka streams into PostgreSQL.\nSQL Warehouse Aggregator\n- Authored incremental SQL pipelines packaged with Docker on AWS.\nEducation\nB.Tech Data Engineering, Harbor Polytechnic, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 1,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH29",
+      "archetype": "M1_MidPartial",
+      "primary_domain": "D4",
+      "text": "Manish Iyer\nmanish.iyer.29@synthetic-holdout.example\nSkills\nPython, SQL, AWS\nExperience\nAssociate Engineer - HorizonTech | 2023 - 2025\n- Delivered production modules using Python and SQL with AWS.\n- Focused on scheduled warehouse transformations on AWS.\nEducation\nB.Tech Data Engineering, Regional Institute, 2023\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 1,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH30",
+      "archetype": "C1_CareerChanger",
+      "primary_domain": "D4",
+      "text": "Ritika Malhotra\nritika.malhotra.30@synthetic-holdout.example\nSkills\nPython, SQL, Apache Spark, PostgreSQL, Apache Kafka, AWS, Docker, Project Management\nExperience\nQuality Operations Specialist - Meridian Logistics | 2021 - 2024\n- Coordinated release checklists, stakeholder communications, and operational compliance workflows.\nProjects\nClickstream ETL Pipeline\n- Built distributed Apache Spark jobs in Python reading Apache Kafka streams into PostgreSQL.\nSQL Warehouse Aggregator\n- Authored incremental SQL pipelines packaged with Docker on AWS.\nCertifications\nApache Spark & Cloud Data Engineering Certificate\nEducation\nB.Tech Data Engineering, Central College, 2021\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 1,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH31",
+      "archetype": "K1_KeywordStuffed",
+      "primary_domain": "D4",
+      "text": "Gaurav Shetty\ngaurav.shetty.31@synthetic-holdout.example\nSkills\nPython, SQL, Apache Spark, PostgreSQL, Apache Kafka, AWS, Docker\nEducation\nB.A. General Studies, Valley University, 2024\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH32",
+      "archetype": "W1_CourseworkOnly",
+      "primary_domain": "D4",
+      "text": "Simran Nair\nsimran.nair.32@synthetic-holdout.example\nSkills\nPython, SQL, Apache Spark, PostgreSQL\nEducation\nB.Tech Data Engineering, Crest University, 2022 - 2026\nCoursework: Apache Spark Processing, SQL Warehousing, Python ETL, PostgreSQL Internals.\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH33",
+      "archetype": "S1_ExperiencedRich",
+      "primary_domain": "D5",
+      "text": "Rahul Joshi\nrahul.joshi.33@synthetic-holdout.example\nSkills\nJava, Spring Boot, Microservices, REST API, PostgreSQL, Redis, Docker, Go\nExperience\nSenior Java Backend Engineer - FinVault Systems | 2021 - 2025\n- Developed Java and Spring Boot Microservices exposing REST API handlers over PostgreSQL.\n- Added Redis rate limiting, Go worker sidecars, and Docker service containers.\nProjects\nLedger Transaction Engine\n- Developed Java and Spring Boot Microservices exposing REST API handlers over PostgreSQL.\nCertifications\nOracle Java & Spring Boot Microservices Certificate\nEducation\nB.Tech Computer Science, Metro Technical Institute, 2020\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 2,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH34",
+      "archetype": "S2_ExperiencedConcise",
+      "primary_domain": "D5",
+      "text": "Sneha Sethi\nsneha.sethi.34@synthetic-holdout.example\nSkills\nJava, Spring Boot, Microservices, REST API, PostgreSQL, Redis, Docker, Go\nExperience\nSenior Java Backend Engineer - FinVault Systems | 2022 - 2025\n- Developed Java and Spring Boot Microservices exposing REST API handlers over PostgreSQL.\n- Added Redis rate limiting, Go worker sidecars, and Docker service containers.\nEducation\nB.Tech Computer Science, State Engineering University, 2022\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 2,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH35",
+      "archetype": "G1_StrongGrad_InternProj",
+      "primary_domain": "D5",
+      "text": "Tushar Chopra\ntushar.chopra.35@synthetic-holdout.example\nSkills\nJava, Spring Boot, Microservices, REST API, PostgreSQL, Redis, Docker, Go\nInternships\nJava Microservices Intern - PayCore | Jan 2025 - Jun 2025\n- Developed Java and Spring Boot Microservices exposing REST API handlers over PostgreSQL.\nProjects\nDistributed Cache Gateway\n- Added Redis rate limiting, Go worker sidecars, and Docker service containers.\nCertifications\nOracle Java & Spring Boot Microservices Certificate\nEducation\nB.Tech Computer Science, National Tech University, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 1,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH36",
+      "archetype": "G2_Grad_ProjectsOnly",
+      "primary_domain": "D5",
+      "text": "Palak Chatterjee\npalak.chatterjee.36@synthetic-holdout.example\nSkills\nJava, Spring Boot, Microservices, REST API, PostgreSQL\nProjects\nLedger Transaction Engine\n- Developed Java and Spring Boot Microservices exposing REST API handlers over PostgreSQL.\nDistributed Cache Gateway\n- Added Redis rate limiting, Go worker sidecars, and Docker service containers.\nEducation\nB.Tech Computer Science, Harbor Polytechnic, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 1,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH37",
+      "archetype": "M1_MidPartial",
+      "primary_domain": "D5",
+      "text": "Abhishek Bose\nabhishek.bose.37@synthetic-holdout.example\nSkills\nJava, Spring Boot, REST API, Docker\nExperience\nAssociate Engineer - HorizonTech | 2023 - 2025\n- Delivered production modules using Java and Spring Boot and REST API with Docker.\n- Focused on monolithic enterprise Java modules with Docker.\nEducation\nB.Tech Computer Science, Regional Institute, 2023\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 1,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH38",
+      "archetype": "C1_CareerChanger",
+      "primary_domain": "D5",
+      "text": "Aditi Choudhary\naditi.choudhary.38@synthetic-holdout.example\nSkills\nJava, Spring Boot, Microservices, REST API, PostgreSQL, Redis, Docker, Go, Project Management\nExperience\nQuality Operations Specialist - Meridian Logistics | 2021 - 2024\n- Coordinated release checklists, stakeholder communications, and operational compliance workflows.\nProjects\nLedger Transaction Engine\n- Developed Java and Spring Boot Microservices exposing REST API handlers over PostgreSQL.\nDistributed Cache Gateway\n- Added Redis rate limiting, Go worker sidecars, and Docker service containers.\nCertifications\nOracle Java & Spring Boot Microservices Certificate\nEducation\nB.Tech Computer Science, Central College, 2021\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 1,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH39",
+      "archetype": "K1_KeywordStuffed",
+      "primary_domain": "D5",
+      "text": "Saurabh Bhat\nsaurabh.bhat.39@synthetic-holdout.example\nSkills\nJava, Spring Boot, Microservices, REST API, PostgreSQL, Redis, Docker, Go\nEducation\nB.A. General Studies, Valley University, 2024\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH40",
+      "archetype": "W1_CourseworkOnly",
+      "primary_domain": "D5",
+      "text": "Manya Rao\nmanya.rao.40@synthetic-holdout.example\nSkills\nJava, Spring Boot, Microservices, REST API, PostgreSQL\nEducation\nB.Tech Computer Science, Crest University, 2022 - 2026\nCoursework: Java Enterprise Systems, Spring Boot REST API, Microservices Design, PostgreSQL.\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH41",
+      "archetype": "S1_ExperiencedRich",
+      "primary_domain": "D6",
+      "text": "Kunal Agarwal\nkunal.agarwal.41@synthetic-holdout.example\nSkills\nSQL, Pandas, NumPy, Scikit-learn, Power BI, Python, MySQL, Tableau\nExperience\nApplied Data Analyst - QuantInsight | 2021 - 2025\n- Cleaned MySQL extracts with SQL, Pandas, NumPy, and Python to train Scikit-learn churn models.\n- Designed interactive Power BI and Tableau analytics scorecards for executives.\nProjects\nCustomer Propensity Workbench\n- Cleaned MySQL extracts with SQL, Pandas, NumPy, and Python to train Scikit-learn churn models.\nCertifications\nMicrosoft Power BI & Applied Data Science Certificate\nEducation\nB.Sc Data Science, Metro Technical Institute, 2020\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 2
+      }
+    },
+    {
+      "resume_id": "RH42",
+      "archetype": "S2_ExperiencedConcise",
+      "primary_domain": "D6",
+      "text": "Bhavna Bansal\nbhavna.bansal.42@synthetic-holdout.example\nSkills\nSQL, Pandas, NumPy, Scikit-learn, Power BI, Python, MySQL, Tableau\nExperience\nApplied Data Analyst - QuantInsight | 2022 - 2025\n- Cleaned MySQL extracts with SQL, Pandas, NumPy, and Python to train Scikit-learn churn models.\n- Designed interactive Power BI and Tableau analytics scorecards for executives.\nEducation\nB.Sc Data Science, State Engineering University, 2022\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 2
+      }
+    },
+    {
+      "resume_id": "RH43",
+      "archetype": "G1_StrongGrad_InternProj",
+      "primary_domain": "D6",
+      "text": "Deepak Menon\ndeepak.menon.43@synthetic-holdout.example\nSkills\nSQL, Pandas, NumPy, Scikit-learn, Power BI, Python, MySQL, Tableau\nInternships\nData Analytics Intern - RetailMetric | Jan 2025 - Jun 2025\n- Cleaned MySQL extracts with SQL, Pandas, NumPy, and Python to train Scikit-learn churn models.\nProjects\nRevenue Cohort Dashboard\n- Designed interactive Power BI and Tableau analytics scorecards for executives.\nCertifications\nMicrosoft Power BI & Applied Data Science Certificate\nEducation\nB.Sc Data Science, National Tech University, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 1
+      }
+    },
+    {
+      "resume_id": "RH44",
+      "archetype": "G2_Grad_ProjectsOnly",
+      "primary_domain": "D6",
+      "text": "Charu Saxena\ncharu.saxena.44@synthetic-holdout.example\nSkills\nSQL, Pandas, NumPy, Scikit-learn, Power BI\nProjects\nCustomer Propensity Workbench\n- Cleaned MySQL extracts with SQL, Pandas, NumPy, and Python to train Scikit-learn churn models.\nRevenue Cohort Dashboard\n- Designed interactive Power BI and Tableau analytics scorecards for executives.\nEducation\nB.Sc Data Science, Harbor Polytechnic, 2021 - 2025\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 1
+      }
+    },
+    {
+      "resume_id": "RH45",
+      "archetype": "M1_MidPartial",
+      "primary_domain": "D6",
+      "text": "Vivek Srinivasan\nvivek.srinivasan.45@synthetic-holdout.example\nSkills\nSQL, Pandas, Power BI, Tableau\nExperience\nAssociate Engineer - HorizonTech | 2023 - 2025\n- Delivered production modules using SQL and Pandas and Power BI with Tableau.\n- Focused on executive KPI reporting with Tableau.\nEducation\nB.Sc Data Science, Regional Institute, 2023\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 1
+      }
+    },
+    {
+      "resume_id": "RH46",
+      "archetype": "C1_CareerChanger",
+      "primary_domain": "D6",
+      "text": "Isha Deshmukh\nisha.deshmukh.46@synthetic-holdout.example\nSkills\nSQL, Pandas, NumPy, Scikit-learn, Power BI, Python, MySQL, Tableau, Project Management\nExperience\nQuality Operations Specialist - Meridian Logistics | 2021 - 2024\n- Coordinated release checklists, stakeholder communications, and operational compliance workflows.\nProjects\nCustomer Propensity Workbench\n- Cleaned MySQL extracts with SQL, Pandas, NumPy, and Python to train Scikit-learn churn models.\nRevenue Cohort Dashboard\n- Designed interactive Power BI and Tableau analytics scorecards for executives.\nCertifications\nMicrosoft Power BI & Applied Data Science Certificate\nEducation\nB.Sc Data Science, Central College, 2021\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 1
+      }
+    },
+    {
+      "resume_id": "RH47",
+      "archetype": "K1_KeywordStuffed",
+      "primary_domain": "D6",
+      "text": "Tarun Verma\ntarun.verma.47@synthetic-holdout.example\nSkills\nSQL, Pandas, NumPy, Scikit-learn, Power BI, Python, MySQL, Tableau\nEducation\nB.A. General Studies, Valley University, 2024\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH48",
+      "archetype": "W1_CourseworkOnly",
+      "primary_domain": "D6",
+      "text": "Kritika Banerjee\nkritika.banerjee.48@synthetic-holdout.example\nSkills\nSQL, Pandas, NumPy, Scikit-learn, Power BI\nEducation\nB.Sc Data Science, Crest University, 2022 - 2026\nCoursework: Applied SQL Analytics, Pandas and NumPy, Scikit-learn Predictive Models, Power BI.\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH49",
+      "archetype": "X1_OpsDirector",
+      "primary_domain": "None",
+      "text": "Aarav Kulkarni\naarav.kulkarni.49@synthetic-holdout.example\nSkills\nLeadership, Project Management, Communication, Agile\nExperience\nDirector of Supply-Chain Operations - GlobalFreight | 2019 - 2025\n- Directed regional warehouse capacity planning, vendor procurement contracts, and quarterly cost audits.\n- Led Agile cross-functional operations standups and executive stakeholder briefings.\nEducation\nMBA Operations Management, Harbor Business School, 2019\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    },
+    {
+      "resume_id": "RH50",
+      "archetype": "X2_FinanceLead",
+      "primary_domain": "None",
+      "text": "Meera Kapoor\nmeera.kapoor.50@synthetic-holdout.example\nSkills\nCommunication, Leadership, Project Management\nExperience\nSenior Financial Controller - Crestline Holdings | 2020 - 2025\n- Managed corporate statutory accounting, quarterly treasury reconciliations, and tax compliance.\n- Supervised twelve regional finance auditors and annual budget forecasting reviews.\nEducation\nM.Com Finance & Accounting, City University, 2020\n",
+      "relevance_labels": {
+        "JH1": 0,
+        "JH2": 0,
+        "JH3": 0,
+        "JH4": 0,
+        "JH5": 0,
+        "JH6": 0
+      }
+    }
+  ]
+}
