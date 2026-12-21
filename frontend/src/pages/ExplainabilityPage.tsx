@@ -50,8 +50,13 @@ export function ExplainabilityPage() {
           </Card>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <Card className="lg:col-span-6 p-5">
-              <h3 className="text-sm font-semibold mb-3">Weighted Score Factor Contributions</h3>
+            <Card className="lg:col-span-6 p-5 space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold">Weighted Score Factor Contributions</h3>
+                <p className="text-[11px] font-mono text-muted-foreground">
+                  JF = 0.55 ReqMatch + 0.29 Semantic + 0.10 TF-IDF + 0.06 Education (ER kept separate at 0.20 CTFS weight)
+                </p>
+              </div>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={xai.score_factors} layout="vertical">

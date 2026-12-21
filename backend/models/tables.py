@@ -65,6 +65,9 @@ class Candidate(Base):
 
 class Resume(Base):
     __tablename__ = "Resumes"
+    __table_args__ = (
+        UniqueConstraint("uploaded_by", "sha256_hash", name="uq_resume_uploader_hash"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     candidate_id: Mapped[int] = mapped_column(ForeignKey("Candidates.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -72,7 +75,7 @@ class Resume(Base):
     original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
     file_type: Mapped[str] = mapped_column(String(16), nullable=False)
     file_size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
-    sha256_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    sha256_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     storage_path: Mapped[str] = mapped_column(String(512), nullable=False)
     extracted_text: Mapped[str] = mapped_column(Text, nullable=False)
     used_ocr: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -104,6 +107,7 @@ class JobDescription(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
     creator: Mapped["User"] = relationship(back_populates="jobs")
+    evidences: Mapped[List["CandidateEvidence"]] = relationship(back_populates="job", cascade="all, delete-orphan")
     matching_results: Mapped[List["MatchingResult"]] = relationship(back_populates="job", cascade="all, delete-orphan")
     ctfs_results: Mapped[List["CTFSResult"]] = relationship(back_populates="job", cascade="all, delete-orphan")
     fairness_results: Mapped[List["FairnessResult"]] = relationship(back_populates="job", cascade="all, delete-orphan")
@@ -142,10 +146,14 @@ class CandidateSkill(Base):
 
 class CandidateEvidence(Base):
     __tablename__ = "CandidateEvidence"
+    __table_args__ = (
+        Index("ix_evidence_candidate_job", "candidate_id", "job_id"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     candidate_id: Mapped[int] = mapped_column(ForeignKey("Candidates.id", ondelete="CASCADE"), nullable=False, index=True)
     resume_id: Mapped[int] = mapped_column(ForeignKey("Resumes.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_id: Mapped[Optional[int]] = mapped_column(ForeignKey("JobDescriptions.id", ondelete="CASCADE"), nullable=True, index=True)
     skill_id: Mapped[int] = mapped_column(ForeignKey("Skills.id", ondelete="CASCADE"), nullable=False, index=True)
     evidence_source: Mapped[str] = mapped_column(String(64), nullable=False)
     snippet: Mapped[str] = mapped_column(Text, nullable=False)
@@ -159,6 +167,7 @@ class CandidateEvidence(Base):
 
     candidate: Mapped["Candidate"] = relationship(back_populates="evidences")
     resume: Mapped["Resume"] = relationship(back_populates="evidences")
+    job: Mapped[Optional["JobDescription"]] = relationship(back_populates="evidences")
     skill: Mapped["Skill"] = relationship(back_populates="evidences")
 
 
@@ -223,6 +232,7 @@ class FairnessResult(Base):
     __tablename__ = "FairnessResults"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("Users.id", ondelete="SET NULL"), nullable=True, index=True)
     job_id: Mapped[Optional[int]] = mapped_column(ForeignKey("JobDescriptions.id", ondelete="SET NULL"), nullable=True, index=True)
     dataset_name: Mapped[str] = mapped_column(String(255), nullable=False)
     protected_attribute: Mapped[str] = mapped_column(String(128), nullable=False)
@@ -274,3 +284,12 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
 
     user: Mapped[Optional["User"]] = relationship(back_populates="audit_logs")
+
+
+class RevokedToken(Base):
+    __tablename__ = "RevokedTokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    jti: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

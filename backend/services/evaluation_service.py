@@ -4,18 +4,60 @@ from pathlib import Path
 import time
 from typing import Any, Dict, List
 
-from backend.ai.embeddings import get_embedding_backend_name
+from backend.ai.embeddings import (
+    compute_pairwise_semantic_similarity,
+    get_embedding_backend_name,
+)
 from backend.evidence.verifier import evaluate_skill_evidence
 from backend.fairness.evaluator import evaluate_fairness
-from backend.matching.matcher import evaluate_candidate_job_match
+from backend.matching.matcher import (
+    _compute_tfidf_weighted_score,
+    evaluate_candidate_job_match,
+)
 from backend.nlp.jd_parser import parse_job_description
 from backend.nlp.resume_parser import parse_resume_text
-from backend.scoring.ctfs_engine import compute_ctfs_score
+from backend.scoring.ctfs_engine import CTFS_WEIGHTS, compute_ctfs_score
 
 DEFAULT_DATASET_PATH = Path(__file__).resolve().parent.parent.parent / "datasets" / "benchmark_dataset.json"
 
+EVIDENCE_CLASSES = (
+    "Strong Evidence",
+    "Moderate Evidence",
+    "Limited Evidence",
+    "No Supporting Evidence Found",
+)
+
 # In-memory cache of last genuine evaluation run; None means "Not Evaluated"
 _LAST_EVALUATION_RESULT: Dict[str, Any] | None = None
+
+
+def _score_keyword_baseline(parsed_cand: Dict[str, Any], jd_parsed: Dict[str, Any]) -> float:
+    cand_skills = {s["canonical_name"].lower() for s in parsed_cand.get("skills", [])}
+    all_req = list(
+        dict.fromkeys(
+            jd_parsed.get("mandatory_skills", [])
+            + jd_parsed.get("preferred_skills", [])
+            + jd_parsed.get("optional_skills", [])
+        )
+    )
+    if not all_req:
+        return 0.0
+    matched = sum(1 for sk in all_req if sk.lower() in cand_skills)
+    return round((matched / len(all_req)) * 100.0, 2)
+
+
+def _score_tfidf_baseline(resume_text: str, jd_parsed: Dict[str, Any]) -> float:
+    return _compute_tfidf_weighted_score(resume_text=resume_text, job_data=jd_parsed)
+
+
+def _score_semantic_baseline(resume_text: str, jd_parsed: Dict[str, Any]) -> float:
+    jd_semantic_text = (
+        f"{jd_parsed.get('title', '')}. Required skills: {', '.join(jd_parsed.get('mandatory_skills', []))}. "
+        f"Preferred skills: {', '.join(jd_parsed.get('preferred_skills', []))}. "
+        f"Responsibilities: {' '.join(jd_parsed.get('responsibilities', [])) or jd_parsed.get('raw_text', '')}"
+    )
+    sim, _ = compute_pairwise_semantic_similarity(resume_text, jd_semantic_text)
+    return round(sim * 100.0, 2)
 
 
 def _precision_at_k(ranked_rels: List[int], k: int = 5) -> float:
@@ -67,6 +109,9 @@ def run_benchmark_evaluation(dataset_path: Path | None = None) -> Dict[str, Any]
     jobs = raw["jobs"]
     resumes = raw["resumes"]
 
+    # Warm embedding model once before per-pair timings so disk model load is excluded
+    embedding_backend = get_embedding_backend_name()
+
     t0 = time.perf_counter()
     parsed_resumes = []
     for r in resumes:
@@ -81,7 +126,12 @@ def run_benchmark_evaluation(dataset_path: Path | None = None) -> Dict[str, Any]
     evidence_total = 0
     evidence_correct = 0
     evidence_supported_claims = 0
+    confusion_matrix: Dict[str, Dict[str, int]] = {
+        exp_cls: {pred_cls: 0 for pred_cls in EVIDENCE_CLASSES}
+        for exp_cls in EVIDENCE_CLASSES
+    }
     fairness_records: List[Dict[str, Any]] = []
+    observed_jf_weights: Dict[str, float] = {}
 
     for job in jobs:
         jd_parsed = parse_job_description(job["raw_text"])
@@ -92,11 +142,32 @@ def run_benchmark_evaluation(dataset_path: Path | None = None) -> Dict[str, Any]
         per_method_scores: Dict[str, List[tuple[float, int]]] = {m: [] for m in methods}
 
         for r in parsed_resumes:
-            t_start = time.perf_counter()
-            match_res = evaluate_candidate_job_match(r["parsed"], r["text"], jd_parsed)
-            t_match_ms = (time.perf_counter() - t_start) * 1000.0
+            rel = int(r["relevance_labels"].get(jid, 0))
 
-            t_ev_start = time.perf_counter()
+            # 1. Independent Keyword Baseline Timing
+            t_kw0 = time.perf_counter()
+            kw_score = _score_keyword_baseline(r["parsed"], jd_parsed)
+            t_kw_ms = (time.perf_counter() - t_kw0) * 1000.0
+            per_method_scores["keyword"].append((kw_score, rel))
+            method_metrics["keyword"]["time_ms"].append(t_kw_ms)
+
+            # 2. Independent TF-IDF Baseline Timing
+            t_tf0 = time.perf_counter()
+            tfidf_score = _score_tfidf_baseline(r["text"], jd_parsed)
+            t_tf_ms = (time.perf_counter() - t_tf0) * 1000.0
+            per_method_scores["tfidf"].append((tfidf_score, rel))
+            method_metrics["tfidf"]["time_ms"].append(t_tf_ms)
+
+            # 3. Independent Dense Semantic Baseline Timing
+            t_sem0 = time.perf_counter()
+            sem_score = _score_semantic_baseline(r["text"], jd_parsed)
+            t_sem_ms = (time.perf_counter() - t_sem0) * 1000.0
+            per_method_scores["semantic"].append((sem_score, rel))
+            method_metrics["semantic"]["time_ms"].append(t_sem_ms)
+
+            # 4. Proposed TrustHire AI (Corrected Non-Double-Counted CTFS Pipeline) Timing
+            t_prop0 = time.perf_counter()
+            match_res = evaluate_candidate_job_match(r["parsed"], r["text"], jd_parsed)
             skills_eval = list(
                 dict.fromkeys(
                     jd_parsed["mandatory_skills"]
@@ -104,20 +175,21 @@ def run_benchmark_evaluation(dataset_path: Path | None = None) -> Dict[str, Any]
                     + [s["canonical_name"] for s in r["parsed"]["skills"]]
                 )
             )
-            ev_res = evaluate_skill_evidence(r["parsed"], skills_eval)
+            ev_res = evaluate_skill_evidence(
+                r["parsed"],
+                skills_eval,
+                mandatory_skills=jd_parsed["mandatory_skills"],
+                preferred_skills=jd_parsed["preferred_skills"],
+                optional_skills=jd_parsed["optional_skills"],
+            )
             ctfs_res = compute_ctfs_score(r["parsed"], r["text"], match_res, ev_res)
-            t_full_ms = (time.perf_counter() - t_ev_start) * 1000.0 + t_match_ms
+            t_prop_ms = (time.perf_counter() - t_prop0) * 1000.0
 
-            rel = int(r["relevance_labels"].get(jid, 0))
-            per_method_scores["keyword"].append((match_res["keyword_score"], rel))
-            per_method_scores["tfidf"].append((match_res["tfidf_similarity"], rel))
-            per_method_scores["semantic"].append((match_res["semantic_similarity"], rel))
+            if not observed_jf_weights:
+                observed_jf_weights = dict(match_res["score_explanation"]["weights"])
+
             per_method_scores["proposed_ctfs"].append((ctfs_res["total_ctfs"], rel))
-
-            method_metrics["keyword"]["time_ms"].append(t_match_ms)
-            method_metrics["tfidf"]["time_ms"].append(t_match_ms)
-            method_metrics["semantic"]["time_ms"].append(t_match_ms)
-            method_metrics["proposed_ctfs"]["time_ms"].append(t_full_ms)
+            method_metrics["proposed_ctfs"]["time_ms"].append(t_prop_ms)
 
             fairness_records.append(
                 {
@@ -140,7 +212,7 @@ def run_benchmark_evaluation(dataset_path: Path | None = None) -> Dict[str, Any]
             method_metrics[m]["ndcg5"].append(ndcg5)
             method_metrics[m]["f1"].append(f1)
 
-    # Evaluate evidence classification accuracy once per resume against ground-truth evidence annotations
+    # Evaluate evidence classification strictly across all 4 classes independently
     for r in parsed_resumes:
         ann = r.get("evidence_annotations", {})
         if not ann:
@@ -152,12 +224,32 @@ def run_benchmark_evaluation(dataset_path: Path | None = None) -> Dict[str, Any]
             pred_cls = by_sk.get(sk, "No Supporting Evidence Found")
             if pred_cls != "No Supporting Evidence Found":
                 evidence_supported_claims += 1
-            # Exact or adjacent positive evidence match
-            if pred_cls == expected_cls or (
-                expected_cls in ("Strong Evidence", "Moderate Evidence")
-                and pred_cls in ("Strong Evidence", "Moderate Evidence")
-            ):
+            if expected_cls in confusion_matrix and pred_cls in confusion_matrix[expected_cls]:
+                confusion_matrix[expected_cls][pred_cls] += 1
+            if pred_cls == expected_cls:
                 evidence_correct += 1
+
+    per_class_metrics: Dict[str, Dict[str, Any]] = {}
+    evaluated_f1s: List[float] = []
+    for cls in EVIDENCE_CLASSES:
+        support = sum(confusion_matrix[cls].values())
+        tp = confusion_matrix[cls][cls]
+        fp = sum(confusion_matrix[other][cls] for other in EVIDENCE_CLASSES if other != cls)
+        fn = support - tp
+        prec = (tp / (tp + fp)) if (tp + fp) > 0 else 0.0
+        rec = (tp / (tp + fn)) if (tp + fn) > 0 else 0.0
+        f1_c = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+        if support > 0:
+            evaluated_f1s.append(f1_c)
+        per_class_metrics[cls] = {
+            "support": support,
+            "correct": tp,
+            "precision": round(prec, 4),
+            "recall": round(rec, 4),
+            "f1_score": round(f1_c, 4),
+        }
+
+    macro_f1 = round(sum(evaluated_f1s) / len(evaluated_f1s), 4) if evaluated_f1s else 0.0
 
     fairness_summary = evaluate_fairness(
         fairness_records,
@@ -191,13 +283,21 @@ def run_benchmark_evaluation(dataset_path: Path | None = None) -> Dict[str, Any]
 
     result = {
         "dataset": raw["dataset_metadata"],
-        "embedding_backend": get_embedding_backend_name(),
+        "embedding_backend": embedding_backend,
+        "scoring_formula": {
+            "ctfs_weights": dict(CTFS_WEIGHTS),
+            "jf_weights": observed_jf_weights,
+            "experience_double_counting_removed": True,
+        },
         "total_runtime_ms": total_elapsed_ms,
         "method_comparison": comparison_table,
         "evidence_evaluation": {
             "annotated_claims": evidence_total,
             "evidence_coverage_ratio": round(evidence_supported_claims / max(1, evidence_total), 4),
             "classification_accuracy": round(evidence_correct / max(1, evidence_total), 4),
+            "macro_f1": macro_f1,
+            "per_class_metrics": per_class_metrics,
+            "confusion_matrix": confusion_matrix,
         },
         "fairness_evaluation": fairness_summary,
     }

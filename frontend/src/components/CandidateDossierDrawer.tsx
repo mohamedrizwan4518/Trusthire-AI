@@ -222,6 +222,9 @@ export function CandidateDossierDrawer({
               </div>
               <div className="rounded-xl border p-4 space-y-2">
                 <div className="font-semibold">Weighted CTFS Factor Contributions</div>
+                <div className="text-[11px] font-mono text-muted-foreground">
+                  JF = 0.55 ReqMatch + 0.29 Semantic + 0.10 TF-IDF + 0.06 Edu (ER separate at 20%)
+                </div>
                 {dossier.explainability.score_factors.map((f) => (
                   <div key={f.factor} className="space-y-1">
                     <div className="flex justify-between">

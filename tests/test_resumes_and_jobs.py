@@ -223,3 +223,50 @@ def test_job_description_intelligence_and_editing(auth_client) -> None:
     )
     assert patch_resp.status_code == 200
     assert "FastAPI" in patch_resp.json()["mandatory_skills"]
+
+
+def test_employment_duration_excludes_education_internships_and_projects() -> None:
+    from backend.nlp.resume_parser import parse_resume_text
+
+    # 1. Fresh graduate with education dates (2021 - 2025) and no employment -> 0.0 yrs
+    grad_edu_only = parse_resume_text(
+        "Neha Singh\nneha@grad.edu\n"
+        "Skills\nPython, PyTorch, Scikit-learn\n"
+        "Education\nB.Tech Computer Science, State University, 2021 - 2025\n"
+    )
+    assert grad_edu_only["total_experience_years"] == 0.0
+    assert len(grad_edu_only["education"]) == 1
+
+    # 2. Candidate with genuine employment dates -> extracted accurately
+    employed = parse_resume_text(
+        "Arun Rao\narun@corp.com\n"
+        "Skills\nPython, FastAPI, Docker\n"
+        "Experience\nBackend Engineer - Acme AI | 2021 - 2025\n"
+        "- Built FastAPI services in Python.\n"
+    )
+    assert employed["total_experience_years"] == 4.0
+
+    # 3. Candidate with both education (2017 - 2021) and employment (2021 - 2025) -> counts employment only
+    edu_and_emp = parse_resume_text(
+        "Priya Nair\npriya@corp.com\n"
+        "Skills\nPython, PyTorch, FastAPI\n"
+        "Experience\nApplied ML Engineer - VisionCo | 2021 - 2025\n"
+        "- Trained PyTorch models in Python.\n"
+        "Education\nB.Tech Computer Science, National Institute, 2017 - 2021\n"
+    )
+    assert edu_and_emp["total_experience_years"] == 4.0
+
+    # 4. Candidate with dated internships and dated projects (even an Intern under Experience) -> 0.0 employment yrs
+    interns_and_projects = parse_resume_text(
+        "Kiran Das\nkiran@grad.edu\n"
+        "Skills\nPython, PyTorch, Docker\n"
+        "Internships\nML Research Intern - LabOne | Jan 2024 - Jun 2024\n"
+        "- Built PyTorch NLP pipelines.\n"
+        "Experience\nSummer Software Intern - DevShop | 2023 - 2023\n"
+        "- Assisted with Docker container scripts.\n"
+        "Projects\nRAG Search Engine | 2023 - 2024\n"
+        "- Built semantic search engine in Python.\n"
+        "Education\nB.Tech Computer Science, State Tech, 2020 - 2024\n"
+    )
+    assert interns_and_projects["total_experience_years"] == 0.0
+    assert len(interns_and_projects["internships"]) >= 2

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from backend.api.deps import get_current_user
+from backend.api.deps import get_accessible_job_or_404, get_current_user, is_admin
 from backend.database.session import get_db
 from backend.fairness.evaluator import evaluate_fairness
 from backend.models.tables import FairnessResult, User
@@ -28,6 +28,9 @@ def run_fairness_evaluation(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    if payload.job_id is not None:
+        get_accessible_job_or_404(db, payload.job_id, current_user)
+
     result = evaluate_fairness(
         records=payload.records,
         dataset_name=payload.dataset_name,
@@ -36,6 +39,7 @@ def run_fairness_evaluation(
     )
 
     row = FairnessResult(
+        created_by=current_user.id,
         job_id=payload.job_id,
         dataset_name=result["dataset_name"],
         protected_attribute=result["protected_attribute"],
@@ -67,10 +71,13 @@ def run_fairness_evaluation(
 
 @router.get("/history")
 def list_fairness_history(
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    rows = db.query(FairnessResult).order_by(FairnessResult.evaluated_at.desc()).limit(30).all()
+    q = db.query(FairnessResult)
+    if not is_admin(current_user):
+        q = q.filter(FairnessResult.created_by == current_user.id)
+    rows = q.order_by(FairnessResult.evaluated_at.desc()).limit(30).all()
     return [
         {
             "id": r.id,

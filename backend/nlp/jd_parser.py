@@ -111,15 +111,31 @@ def parse_job_description(
     edu_reqs = list(dict.fromkeys(m.group(0) for m in DEGREE_REQ_RE.finditer(raw_text)))
     tech_quals = [ln for ln in buckets["mandatory"] if len(ln) > 10][:10]
 
+    extracted_responsibilities = list(buckets["responsibilities"])
+    if not extracted_responsibilities:
+        # Fallback when JD omits an explicit "Responsibilities:" header:
+        # exclude title/department header lines and extract substantive duty/qualification statements
+        fallback_candidates = buckets["general"] + buckets["mandatory"] + buckets["preferred"]
+        for ln in fallback_candidates:
+            cleaned = ln.strip()
+            if (
+                len(cleaned) >= 12
+                and cleaned.lower() != title.lower()
+                and not re.match(r"^(?:department|team|job\s*title|role|position)\s*:", cleaned, re.IGNORECASE)
+                and cleaned not in extracted_responsibilities
+            ):
+                extracted_responsibilities.append(cleaned)
+
     return {
         "title": title,
         "department": department,
+        "raw_text": raw_text,
         "mandatory_skills": mandatory_skills,
         "preferred_skills": preferred_skills,
         "optional_skills": optional_skills,
         "min_experience_years": min_exp,
         "education_requirements": edu_reqs,
-        "responsibilities": buckets["responsibilities"][:12],
+        "responsibilities": extracted_responsibilities[:12],
         "technical_qualifications": tech_quals,
     }
 

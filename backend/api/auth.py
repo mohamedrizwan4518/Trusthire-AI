@@ -5,6 +5,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from backend.api.deps import bearer_scheme, get_current_user, require_admin
+from backend.config import get_settings
 from backend.database.session import get_db
 from backend.models.tables import AuditLog, User
 from backend.schemas.auth import (
@@ -113,7 +114,13 @@ def start_demo_session(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    """Create or reuse the sandboxed demo recruiter account cleanly with zero 401 noise."""
+    """Create or reuse the demo recruiter account only when demo mode is enabled outside production."""
+    settings = get_settings()
+    if not settings.is_demo_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Demo session access is disabled in production.",
+        )
     demo_email = "demo.recruiter@trusthire.ai"
     user = get_user_by_email(db, demo_email)
     if not user:
@@ -152,7 +159,7 @@ def logout_user(
     db: Session = Depends(get_db),
 ):
     if credentials and credentials.credentials:
-        revoke_token(credentials.credentials)
+        revoke_token(credentials.credentials, db=db)
 
     record_audit_log(
         db,

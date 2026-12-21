@@ -126,12 +126,39 @@ def test_experimental_evaluation_lifecycle(client_with_data) -> None:
     assert st0.status_code == 200
     assert st0.json()["status"] == "Not Evaluated"
 
-    # Trigger genuine evaluation on TrustHire-Bench-v1
+    # Trigger genuine evaluation on TrustHire-Bench-v1.1
     run_resp = client.post("/api/v1/evaluation/run", headers=headers)
     assert run_resp.status_code == 200
     payload = run_resp.json()
     assert payload["status"] == "Evaluated"
     res = payload["results"]
     assert len(res["method_comparison"]) == 4
-    assert res["evidence_evaluation"]["annotated_claims"] > 0
+
+    # Verify corrected CTFS/JF formula metadata without ER double-counting
+    assert res["scoring_formula"]["experience_double_counting_removed"] is True
+    assert res["scoring_formula"]["ctfs_weights"] == {"JF": 0.35, "SE": 0.25, "ER": 0.2, "CO": 0.1, "AU": 0.1}
+    assert res["scoring_formula"]["jf_weights"] == {
+        "requirement_skill_match": 0.55,
+        "semantic_similarity": 0.29,
+        "tfidf_similarity": 0.10,
+        "education_relevance": 0.06,
+    }
+
+    # Baselines must be timed independently (never copied identically across keyword/tfidf/semantic)
+    by_method = {m["method_key"]: m for m in res["method_comparison"]}
+    assert by_method["keyword"]["avg_processing_ms"] != by_method["semantic"]["avg_processing_ms"]
+    assert by_method["proposed_ctfs"]["avg_processing_ms"] > by_method["keyword"]["avg_processing_ms"]
+
+    # 4-class evidence evaluation reports every class separately plus confusion matrix
+    ev = res["evidence_evaluation"]
+    assert ev["annotated_claims"] == 32
+    assert set(ev["per_class_metrics"].keys()) == {
+        "Strong Evidence",
+        "Moderate Evidence",
+        "Limited Evidence",
+        "No Supporting Evidence Found",
+    }
+    assert all(ev["per_class_metrics"][c]["support"] > 0 for c in ev["per_class_metrics"])
+    assert "macro_f1" in ev
+    assert "confusion_matrix" in ev
     assert res["fairness_evaluation"]["data_available"] is True

@@ -7,7 +7,7 @@ from backend.ai.embeddings import (
     compute_pairwise_semantic_similarity,
     compute_similarity_matrix,
 )
-from backend.nlp.skill_taxonomy import CANONICAL_MAP
+from backend.nlp.skill_taxonomy import CANONICAL_MAP, extract_skills_from_text
 
 # Related skill clusters for transparent partial-credit transferability
 RELATED_SKILL_CLUSTERS = [
@@ -88,20 +88,32 @@ def _compute_experience_relevance(
     min_years: float,
     jd_responsibilities_text: str,
     embedding_backend_out: List[str],
+    exp_domain_skill_ratio: float | None = None,
+    practical_equiv_years: float = 0.0,
 ) -> float:
-    if min_years <= 0:
-        duration_score = 1.0 if candidate_years > 0 or candidate_exp_text.strip() else 0.7
-    else:
-        duration_score = min(1.0, candidate_years / min_years)
+    if not candidate_exp_text.strip():
+        return 0.0
 
-    if candidate_exp_text.strip() and jd_responsibilities_text.strip():
+    effective_years = candidate_years + (practical_equiv_years if candidate_years < max(1.0, min_years) else 0.0)
+    if min_years <= 0:
+        duration_score = 1.0 if effective_years > 0 or candidate_exp_text.strip() else 0.5
+    else:
+        duration_score = min(1.0, effective_years / min_years)
+
+    if jd_responsibilities_text.strip():
         sem, backend = compute_pairwise_semantic_similarity(candidate_exp_text, jd_responsibilities_text)
         embedding_backend_out.append(backend)
     else:
         sem = 0.0
 
-    # Boost textual relevance gently when both duration and domain text are present
-    rel = 0.50 * duration_score + 0.50 * min(1.0, sem * 1.25)
+    sem_alignment = min(1.0, sem * 1.40)
+    if exp_domain_skill_ratio is not None:
+        domain_relevance = 0.60 * sem_alignment + 0.40 * max(0.0, min(1.0, exp_domain_skill_ratio))
+    else:
+        domain_relevance = sem_alignment
+
+    # Gate duration credit by domain relevance so unrelated tenure never yields free ER points
+    rel = domain_relevance * (0.45 + 0.55 * duration_score)
     return round(max(0.0, min(100.0, rel * 100.0)), 2)
 
 
@@ -186,10 +198,10 @@ def evaluate_candidate_job_match(
     preferred_match = _eval_tier(preferred, "preferred")
     optional_match = _eval_tier(optional, "optional")
 
-    # Requirement-level weighted skill coverage
-    w_m = 0.65 if mandatory else 0.0
-    w_p = 0.25 if preferred else 0.0
-    w_o = 0.10 if optional else 0.0
+    # Requirement-level weighted skill coverage (strengthened mandatory influence inside JF)
+    w_m = 0.78 if mandatory else 0.0
+    w_p = 0.17 if preferred else 0.0
+    w_o = 0.05 if optional else 0.0
     w_sum = w_m + w_p + w_o
     if w_sum > 0:
         req_skill_score = (w_m * mandatory_match + w_p * preferred_match + w_o * optional_match) / w_sum
@@ -219,7 +231,7 @@ def evaluate_candidate_job_match(
     sem_raw, emb_backend = compute_pairwise_semantic_similarity(resume_text, jd_semantic_text)
     semantic_score = round(sem_raw * 100.0, 2)
 
-    # Experience relevance
+    # Experience relevance (includes work experience, internships, and practical projects)
     exp_sections = [
         " ".join(
             [
@@ -230,19 +242,58 @@ def evaluate_candidate_job_match(
         )
         for e in candidate_profile.get("experience", [])
     ]
+    intern_sections = [
+        " ".join(
+            [
+                str(i.get("title") or ""),
+                str(i.get("company") or ""),
+                str(i.get("description") or ""),
+                " ".join(i.get("responsibilities") or []) if isinstance(i.get("responsibilities"), list) else "",
+            ]
+        )
+        for i in candidate_profile.get("internships", [])
+    ]
     proj_sections = [
         f"{p.get('title', '')} {p.get('description', '')}"
         for p in candidate_profile.get("projects", [])
     ]
-    cand_exp_text = " ".join(exp_sections + proj_sections).strip()
+    cand_exp_text = " ".join(exp_sections + intern_sections + proj_sections).strip()
+
+    # Measure domain-skill alignment strictly inside documented experience, internships, and projects
+    exp_skills_lower = {sk["canonical_name"].lower() for sk in extract_skills_from_text(cand_exp_text)}
+    mand_exp_ratio = (
+        sum(1 for sk in mandatory if sk.lower() in exp_skills_lower) / len(mandatory)
+        if mandatory
+        else 1.0
+    )
+    pref_exp_ratio = (
+        sum(1 for sk in preferred if sk.lower() in exp_skills_lower) / len(preferred)
+        if preferred
+        else mand_exp_ratio
+    )
+    if mandatory or preferred:
+        exp_domain_skill_ratio = (0.78 * mand_exp_ratio + 0.22 * pref_exp_ratio) if mandatory else pref_exp_ratio
+    else:
+        exp_domain_skill_ratio = None
+
+    practical_equiv_years = min(
+        0.50,
+        0.35 * len([i for i in intern_sections if i.strip()])
+        + 0.20 * len([p for p in proj_sections if p.strip()]),
+    )
+
     jd_resp_text = " ".join(job_data.get("responsibilities", [])) or job_data.get("raw_text", "")
+    if not jd_resp_text.strip():
+        jd_resp_text = f"{job_data.get('title', '')} {' '.join(mandatory)} {' '.join(preferred)}".strip()
     backend_tracker: List[str] = [emb_backend]
     exp_relevance = _compute_experience_relevance(
-        float(candidate_profile.get("total_experience_years", 0.0)),
+        float(candidate_profile.get("total_experience_years", 0.0) or 0.0),
         cand_exp_text,
-        float(job_data.get("min_experience_years", 0.0)),
+        float(job_data.get("min_experience_years", 0.0) or 0.0),
         jd_resp_text,
         backend_tracker,
+        exp_domain_skill_ratio=exp_domain_skill_ratio,
+        practical_equiv_years=practical_equiv_years,
     )
 
     edu_relevance = _compute_education_relevance(
@@ -250,12 +301,13 @@ def evaluate_candidate_job_match(
         job_data.get("education_requirements", []),
     )
 
+    # Renormalized Job Fit weights excluding Experience Relevance (ER),
+    # because ER is scored independently as its own 20% pillar inside CTFS.
     overall_job_fit = round(
-        0.40 * req_skill_score
-        + 0.30 * semantic_score
-        + 0.15 * exp_relevance
+        0.55 * req_skill_score
+        + 0.29 * semantic_score
         + 0.10 * tfidf_score
-        + 0.05 * edu_relevance,
+        + 0.06 * edu_relevance,
         2,
     )
 
@@ -274,22 +326,22 @@ def evaluate_candidate_job_match(
         "score_explanation": {
             "embedding_backend": emb_backend,
             "weights": {
-                "requirement_skill_match": 0.40,
-                "semantic_similarity": 0.30,
-                "experience_relevance": 0.15,
+                "requirement_skill_match": 0.55,
+                "semantic_similarity": 0.29,
                 "tfidf_similarity": 0.10,
-                "education_relevance": 0.05,
+                "education_relevance": 0.06,
             },
             "components": {
                 "requirement_skill_match": round(req_skill_score, 2),
                 "semantic_similarity": semantic_score,
-                "experience_relevance": exp_relevance,
                 "tfidf_similarity": tfidf_score,
                 "education_relevance": edu_relevance,
             },
+            "experience_relevance_separate": exp_relevance,
             "note": (
                 "Cosine similarity measures textual/semantic proximity in vector space; "
-                "it is NOT a probability of employment success."
+                "it is NOT a probability of employment success. Experience Relevance (ER) is "
+                "computed independently as a dedicated 20% CTFS pillar to avoid double-counting."
             ),
         },
     }

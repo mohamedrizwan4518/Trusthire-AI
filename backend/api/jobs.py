@@ -4,7 +4,7 @@ from typing import List
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from sqlalchemy.orm import Session
 
-from backend.api.deps import get_current_user
+from backend.api.deps import get_accessible_job_or_404, get_current_user, is_admin
 from backend.config import get_settings
 from backend.database.session import get_db
 from backend.models.tables import JobDescription, User
@@ -133,22 +133,22 @@ async def upload_job_description(
 
 @router.get("", response_model=List[JobResponse])
 def list_jobs(
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return db.query(JobDescription).order_by(JobDescription.created_at.desc()).all()
+    q = db.query(JobDescription)
+    if not is_admin(current_user):
+        q = q.filter(JobDescription.created_by == current_user.id)
+    return q.order_by(JobDescription.created_at.desc()).all()
 
 
 @router.get("/{job_id}", response_model=JobResponse)
 def get_job(
     job_id: int,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    job = db.query(JobDescription).filter(JobDescription.id == job_id).first()
-    if not job:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job description not found.")
-    return job
+    return get_accessible_job_or_404(db, job_id, current_user)
 
 
 @router.patch("/{job_id}", response_model=JobResponse)
@@ -159,9 +159,7 @@ def update_job(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    job = db.query(JobDescription).filter(JobDescription.id == job_id).first()
-    if not job:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job description not found.")
+    job = get_accessible_job_or_404(db, job_id, current_user)
 
     if payload.title is not None:
         job.title = payload.title
@@ -205,9 +203,7 @@ def delete_job(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    job = db.query(JobDescription).filter(JobDescription.id == job_id).first()
-    if not job:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job description not found.")
+    job = get_accessible_job_or_404(db, job_id, current_user)
 
     db.delete(job)
     db.commit()

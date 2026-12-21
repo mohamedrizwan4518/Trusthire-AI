@@ -1,8 +1,12 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
-from backend.evidence.verifier import evaluate_skill_evidence
+from backend.evidence.verifier import (
+    classify_job_relevance_tier,
+    compute_weighted_se_score,
+    evaluate_skill_evidence,
+)
 from backend.explainability.explainer import generate_candidate_explanation
 from backend.matching.matcher import evaluate_candidate_job_match
 from backend.models.tables import (
@@ -17,6 +21,7 @@ from backend.models.tables import (
 )
 from backend.nlp.skill_taxonomy import normalize_skill_name
 from backend.scoring.ctfs_engine import compute_ctfs_score
+from backend.services.auth_service import mask_email
 from backend.services.skill_gap_service import analyze_skill_gaps
 
 
@@ -104,12 +109,19 @@ def run_full_candidate_evaluation(
             + cand_skill_names
         )
     )
-    evidence_summary = evaluate_skill_evidence(cand_profile, skills_to_verify)
+    evidence_summary = evaluate_skill_evidence(
+        cand_profile,
+        skills_to_verify,
+        mandatory_skills=job.mandatory_skills or [],
+        preferred_skills=job.preferred_skills or [],
+        optional_skills=job.optional_skills or [],
+    )
 
-    # Clear prior evidence for this candidate+resume before storing fresh run
+    # Clear prior evidence strictly for this (candidate, resume, job) tuple before storing fresh run
     db.query(CandidateEvidence).filter(
         CandidateEvidence.candidate_id == candidate.id,
         CandidateEvidence.resume_id == latest_resume.id,
+        CandidateEvidence.job_id == job.id,
     ).delete()
 
     for ev in evidence_summary["skills_evidence"]:
@@ -118,6 +130,7 @@ def run_full_candidate_evaluation(
             CandidateEvidence(
                 candidate_id=candidate.id,
                 resume_id=latest_resume.id,
+                job_id=job.id,
                 skill_id=skill_obj.id,
                 evidence_source=ev["evidence_source"],
                 snippet=ev["snippet"],
@@ -227,7 +240,7 @@ def build_dossier_payload(
     return {
         "candidate_id": candidate.id,
         "candidate_name": candidate.full_name,
-        "candidate_email": candidate.email,
+        "candidate_email": mask_email(candidate.email),
         "total_experience_years": candidate.total_experience_years,
         "job_id": job.id,
         "job_title": job.title,
@@ -278,16 +291,28 @@ def build_dossier_payload(
     }
 
 
-def load_persisted_evidence_summary(db: Session, candidate_id: int) -> Dict[str, Any]:
-    rows = (
-        db.query(CandidateEvidence)
-        .filter(CandidateEvidence.candidate_id == candidate_id)
-        .order_by(CandidateEvidence.evidence_score.desc())
-        .all()
-    )
+def load_persisted_evidence_summary(
+    db: Session,
+    candidate_id: int,
+    job_id: Optional[int] = None,
+) -> Dict[str, Any]:
+    q = db.query(CandidateEvidence).filter(CandidateEvidence.candidate_id == candidate_id)
+    if job_id is not None:
+        q = q.filter(CandidateEvidence.job_id == job_id)
+    rows = q.order_by(CandidateEvidence.evidence_score.desc()).all()
+    job = db.query(JobDescription).filter(JobDescription.id == job_id).first() if job_id is not None else None
+    mand_skills = job.mandatory_skills if job else None
+    pref_skills = job.preferred_skills if job else None
+    opt_skills = job.optional_skills if job else None
     items = [
         {
             "skill_name": r.skill.canonical_name,
+            "job_relevance_tier": classify_job_relevance_tier(
+                r.skill.canonical_name,
+                mandatory_skills=mand_skills,
+                preferred_skills=pref_skills,
+                optional_skills=opt_skills,
+            ),
             "evidence_source": r.evidence_source,
             "snippet": r.snippet,
             "relevance_score": r.relevance_score,
@@ -298,7 +323,12 @@ def load_persisted_evidence_summary(db: Session, candidate_id: int) -> Dict[str,
         }
         for r in rows
     ]
-    overall = round(sum(i["evidence_score"] for i in items) / len(items), 2) if items else 0.0
+    overall = compute_weighted_se_score(
+        items,
+        mandatory_skills=mand_skills,
+        preferred_skills=pref_skills,
+        optional_skills=opt_skills,
+    )
     counts = {
         "Strong Evidence": sum(1 for i in items if i["classification"] == "Strong Evidence"),
         "Moderate Evidence": sum(1 for i in items if i["classification"] == "Moderate Evidence"),

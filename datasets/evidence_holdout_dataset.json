@@ -1,0 +1,156 @@
+{
+  "dataset_metadata": {
+    "name": "TrustHire-Evidence-Holdout-v1",
+    "version": "1.0",
+    "is_synthetic": true,
+    "source": "Author-constructed synthetic holdout cohort across 10 unseen resumes (separate from TrustHire-Bench-v1.1); no external real-world PII used.",
+    "num_resumes": 10,
+    "num_annotated_claims": 73,
+    "annotation_procedure": "Blind rule-based ground-truth labeling performed prior to running evaluate_skill_evidence: applied work/internship execution or multi-source practical corroboration = Strong Evidence; standalone practical project, certification, or brief work mention = Moderate Evidence; university coursework/elective/seminar only = Limited Evidence; bare skills-list mention only or false-friend phrase = No Supporting Evidence Found."
+  },
+  "resumes": [
+    {
+      "resume_id": "H1",
+      "profile_type": "Senior Cloud & DevOps Architect",
+      "text": "Holdout Candidate H1\nh1@holdout.example\nSkills\nAWS, Kubernetes, Terraform, Docker, Jenkins, CI/CD, Linux, Bash, Python, GCP\nExperience\nSenior DevOps Architect - SkyGrid | 2020 - 2025\n- Built multi-region Kubernetes clusters on AWS using Terraform infrastructure-as-code.\n- Automated CI/CD deployment workflows with Jenkins and Bash scripts.\n- Managed Linux production servers.\nProjects\nCloud Spend Reporter\n- Developed Python CLI tool exporting billing summaries.\nCertifications\nCertified Kubernetes Administrator (Kubernetes)\nAWS Solutions Architect Professional\nEducation\nB.S. Computer Engineering, Horizon Institute, 2018\n",
+      "evidence_annotations": {
+        "Kubernetes": "Strong Evidence",
+        "AWS": "Strong Evidence",
+        "Terraform": "Strong Evidence",
+        "CI/CD": "Strong Evidence",
+        "Jenkins": "Strong Evidence",
+        "Bash": "Strong Evidence",
+        "Python": "Moderate Evidence",
+        "Docker": "No Supporting Evidence Found",
+        "GCP": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H2",
+      "profile_type": "Entry-Level Data Engineering Graduate",
+      "text": "Holdout Candidate H2\nh2@holdout.example\nSkills\nApache Spark, SQL, PostgreSQL, Apache Kafka, Docker, Python, Scala, AWS\nInternships\nData Engineering Intern - RetailFlow | 2024 - 2024\n- Implemented Python and SQL ETL jobs loading warehouse tables into PostgreSQL.\nProjects\nBatch Log Aggregator\n- Built Apache Spark aggregation pipeline over JSON logs.\nCertifications\nAWS Certified Cloud Practitioner\nEducation\nB.Tech Data Engineering (Coursework: Distributed Streaming with Apache Kafka and Scala), Metro University, 2024\n",
+      "evidence_annotations": {
+        "SQL": "Strong Evidence",
+        "Python": "Strong Evidence",
+        "PostgreSQL": "Strong Evidence",
+        "Apache Spark": "Moderate Evidence",
+        "AWS": "Moderate Evidence",
+        "Apache Kafka": "Limited Evidence",
+        "Scala": "Limited Evidence",
+        "Docker": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H3",
+      "profile_type": "Mid-Level Cybersecurity Analyst",
+      "text": "Holdout Candidate H3\nh3@holdout.example\nSkills\nCybersecurity, Linux, Python, Bash, AWS, Terraform, Docker\nExperience\nSecurity Analyst - ShieldCorp | 2022 - 2025\n- Conducted Cybersecurity vulnerability assessments across hardened Linux hosts.\n- Developed Python automation scripts for alert triage.\nCertifications\nHashiCorp Terraform Associate\nISC2 Cybersecurity Certified\nEducation\nB.S. Information Security, Crest College, 2022\n",
+      "evidence_annotations": {
+        "Cybersecurity": "Strong Evidence",
+        "Linux": "Strong Evidence",
+        "Python": "Strong Evidence",
+        "Terraform": "Moderate Evidence",
+        "Bash": "No Supporting Evidence Found",
+        "AWS": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H4",
+      "profile_type": "Frontend & Design Systems Engineer",
+      "text": "Holdout Candidate H4\nh4@holdout.example\nSkills\nReact, TypeScript, Tailwind CSS, Next.js, JavaScript, Vue.js, REST API, Agile\nExperience\nFrontend Engineer - PixelCraft | 2021 - 2025\n- Architected accessible component libraries in React, TypeScript, and Tailwind CSS backed by REST API services.\n- Agile sprints.\nProjects\nSSR Storefront Prototype\n- Created Next.js catalog views with server rendering.\nEducation\nB.A. Interactive Media (Coursework: JavaScript Studio), River College, 2021\n",
+      "evidence_annotations": {
+        "React": "Strong Evidence",
+        "TypeScript": "Strong Evidence",
+        "Tailwind CSS": "Strong Evidence",
+        "REST API": "Strong Evidence",
+        "Agile": "Moderate Evidence",
+        "Next.js": "Moderate Evidence",
+        "JavaScript": "Limited Evidence",
+        "Vue.js": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H5",
+      "profile_type": "Early-Career Applied ML Researcher",
+      "text": "Holdout Candidate H5\nh5@holdout.example\nSkills\nNatural Language Processing, PyTorch, Hugging Face, Scikit-learn, Deep Learning, MLflow, Kubernetes, Python\nInternships\nNLP Research Intern - LexAI\n- Trained and evaluated Hugging Face transformer models using PyTorch for summarization.\nProjects\nTopic Clustering Tool\n- Built Scikit-learn topic model experiments in Python.\nCertifications\nDeep Learning Specialization\nEducation\nM.S. Artificial Intelligence (Graduate Coursework: Natural Language Processing and Deep Learning), Summit University, 2025\n",
+      "evidence_annotations": {
+        "PyTorch": "Strong Evidence",
+        "Hugging Face": "Strong Evidence",
+        "Scikit-learn": "Moderate Evidence",
+        "Python": "Moderate Evidence",
+        "Deep Learning": "Moderate Evidence",
+        "Natural Language Processing": "Limited Evidence",
+        "MLflow": "No Supporting Evidence Found",
+        "Kubernetes": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H6",
+      "profile_type": "Operations & Analytics Career Switcher",
+      "text": "Holdout Candidate H6\nh6@holdout.example\nSkills\nProject Management, Communication, Leadership, SQL, Power BI, Tableau, Python, Pandas\nExperience\nOperations Manager - LogiChain | 2019 - 2025\n- Led quarterly planning using structured Project Management and stakeholder Communication.\n- Built Power BI executive KPI dashboards.\nProjects\nInventory Query Notebook\n- Queried warehouse stock levels using SQL.\nEducation\nMBA Operations (Elective: Visual Analytics with Tableau), Valley Business School, 2019\n",
+      "evidence_annotations": {
+        "Project Management": "Strong Evidence",
+        "Communication": "Strong Evidence",
+        "Power BI": "Strong Evidence",
+        "SQL": "Moderate Evidence",
+        "Tableau": "Limited Evidence",
+        "Python": "No Supporting Evidence Found",
+        "Pandas": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H7",
+      "profile_type": "Keyword-Only Unsubstantiated Applicant",
+      "text": "Holdout Candidate H7\nh7@holdout.example\nSkills\nJava, Spring Boot, Microservices, Docker, Kubernetes, Apache Kafka, AWS, React, PostgreSQL\nEducation\nB.Sc General Studies, Lakeside College, 2024\n",
+      "evidence_annotations": {
+        "Java": "No Supporting Evidence Found",
+        "Spring Boot": "No Supporting Evidence Found",
+        "Kubernetes": "No Supporting Evidence Found",
+        "AWS": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H8",
+      "profile_type": "FinTech Java & Microservices Engineer",
+      "text": "Holdout Candidate H8\nh8@holdout.example\nSkills\nJava, Spring Boot, Microservices, PostgreSQL, Redis, Apache Kafka, Docker, Go, R\nExperience\nSoftware Engineer - PayLedger | 2022 - 2025\n- Engineered Java Spring Boot Microservices backed by PostgreSQL and Redis.\n- Maintained Apache Kafka event streams.\n- Helped team go through R&D latency targets.\nProjects\nLocal Sandbox Stack\n- Configured Docker Compose networking tests.\nEducation\nB.E. Computer Science, Tech Institute, 2022\n",
+      "evidence_annotations": {
+        "Java": "Strong Evidence",
+        "Spring Boot": "Strong Evidence",
+        "Microservices": "Strong Evidence",
+        "PostgreSQL": "Strong Evidence",
+        "Redis": "Strong Evidence",
+        "Apache Kafka": "Strong Evidence",
+        "Docker": "Moderate Evidence",
+        "Go": "No Supporting Evidence Found",
+        "R": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H9",
+      "profile_type": "Junior Full-Stack & Analytics Intern",
+      "text": "Holdout Candidate H9\nh9@holdout.example\nSkills\nTypeScript, React, Node.js, Express, MongoDB, Git, C#, Explainable AI\nInternships\nWeb Intern - AppForge\n- Built Express backend endpoints in Node.js connected to MongoDB.\nCertifications\nTypeScript Essential Training\nEducation\nB.S. Software Systems (Coursework: C# Programming, Explainable AI Seminar), Harbor Tech, 2024\n",
+      "evidence_annotations": {
+        "Express": "Strong Evidence",
+        "Node.js": "Strong Evidence",
+        "MongoDB": "Strong Evidence",
+        "TypeScript": "Moderate Evidence",
+        "C#": "Limited Evidence",
+        "Explainable AI": "Limited Evidence",
+        "React": "No Supporting Evidence Found"
+      }
+    },
+    {
+      "resume_id": "H10",
+      "profile_type": "Mid-Level Search & API Engineer",
+      "text": "Holdout Candidate H10\nh10@holdout.example\nSkills\nFastAPI, Python, MongoDB, Docker, Elasticsearch, C++, CI/CD\nExperience\nBackend Developer - QueryCore | 2023 - 2025\n- Built FastAPI search services in Python indexing documents into Elasticsearch and MongoDB.\nCertifications\nMongoDB Developer Certification\nEducation\nB.Tech Electronics (Coursework: C++ Algorithms), City Engineering College, 2023\n",
+      "evidence_annotations": {
+        "FastAPI": "Strong Evidence",
+        "Python": "Strong Evidence",
+        "Elasticsearch": "Strong Evidence",
+        "MongoDB": "Strong Evidence",
+        "C++": "Limited Evidence",
+        "Docker": "No Supporting Evidence Found",
+        "CI/CD": "No Supporting Evidence Found"
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "dataset": {
+    "name": "TrustHire-Evidence-Holdout-v1",
+    "version": "1.0",
+    "is_synthetic": true,
+    "source": "Author-constructed synthetic holdout cohort across 10 unseen resumes (separate from TrustHire-Bench-v1.1); no external real-world PII used.",
+    "num_resumes": 10,
+    "num_annotated_claims": 73,
+    "annotation_procedure": "Blind rule-based ground-truth labeling performed prior to running evaluate_skill_evidence: applied work/internship execution or multi-source practical corroboration = Strong Evidence; standalone practical project, certification, or brief work mention = Moderate Evidence; university coursework/elective/seminar only = Limited Evidence; bare skills-list mention only or false-friend phrase = No Supporting Evidence Found."
+  },
+  "embedding_backend": "sentence-transformers/all-MiniLM-L6-v2",
+  "runtime_ms": 3049.95,
+  "total_annotated_claims": 73,
+  "exact_matches": 70,
+  "accuracy": 0.9589,
+  "macro_f1": 0.9307,
+  "per_class_metrics": {
+    "Strong Evidence": {
+      "support": 34,
+      "correct": 34,
+      "precision": 0.9714,
+      "recall": 1.0,
+      "f1_score": 0.9855
+    },
+    "Moderate Evidence": {
+      "support": 12,
+      "correct": 11,
+      "precision": 0.8462,
+      "recall": 0.9167,
+      "f1_score": 0.88
+    },
+    "Limited Evidence": {
+      "support": 8,
+      "correct": 6,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1_score": 0.8571
+    },
+    "No Supporting Evidence Found": {
+      "support": 19,
+      "correct": 19,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    }
+  },
+  "confusion_matrix": {
+    "Strong Evidence": {
+      "Strong Evidence": 34,
+      "Moderate Evidence": 0,
+      "Limited Evidence": 0,
+      "No Supporting Evidence Found": 0
+    },
+    "Moderate Evidence": {
+      "Strong Evidence": 1,
+      "Moderate Evidence": 11,
+      "Limited Evidence": 0,
+      "No Supporting Evidence Found": 0
+    },
+    "Limited Evidence": {
+      "Strong Evidence": 0,
+      "Moderate Evidence": 2,
+      "Limited Evidence": 6,
+      "No Supporting Evidence Found": 0
+    },
+    "No Supporting Evidence Found": {
+      "Strong Evidence": 0,
+      "Moderate Evidence": 0,
+      "Limited Evidence": 0,
+      "No Supporting Evidence Found": 19
+    }
+  },
+  "misclassifications": [
+    {
+      "resume_id": "H4",
+      "profile_type": "Frontend & Design Systems Engineer",
+      "skill": "Agile",
+      "expected": "Moderate Evidence",
+      "predicted": "Strong Evidence",
+      "evidence_score": 90.03,
+      "evidence_source": "work_experience",
+      "explanation": "Strong Evidence: 'Agile' is supported in work experience (relevance 0.90, 1 source type(s), direct_match=True)."
+    },
+    {
+      "resume_id": "H4",
+      "profile_type": "Frontend & Design Systems Engineer",
+      "skill": "JavaScript",
+      "expected": "Limited Evidence",
+      "predicted": "Moderate Evidence",
+      "evidence_score": 65.52,
+      "evidence_source": "project",
+      "explanation": "Moderate Evidence: 'JavaScript' is supported in project (relevance 0.84, 2 source type(s), direct_match=True)."
+    },
+    {
+      "resume_id": "H5",
+      "profile_type": "Early-Career Applied ML Researcher",
+      "skill": "Natural Language Processing",
+      "expected": "Limited Evidence",
+      "predicted": "Moderate Evidence",
+      "evidence_score": 73.41,
+      "evidence_source": "internship",
+      "explanation": "Moderate Evidence: 'Natural Language Processing' is supported in internship (relevance 0.84, 2 source type(s), direct_match=True)."
+    }
+  ]
+}

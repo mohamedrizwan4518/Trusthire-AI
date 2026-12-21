@@ -69,7 +69,7 @@ export function CTFSPage() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Candidate Trust & Fit Score (CTFS)</h1>
         <p className="text-xs font-mono text-muted-foreground">
-          CTFS = 0.35 JF + 0.25 SE + 0.20 ER + 0.10 CO + 0.10 AU
+          CTFS = 0.35 JF + 0.25 SE + 0.20 ER + 0.10 CO + 0.10 AU &nbsp;&middot;&nbsp; JF = 0.55 ReqMatch + 0.29 Semantic + 0.10 TF-IDF + 0.06 Education (ER scored independently at 20%)
         </p>
       </div>
 

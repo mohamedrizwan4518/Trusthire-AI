@@ -1,0 +1,6388 @@
+{
+  "dataset_metadata": {
+    "name": "TrustHire-Rank-Holdout-v1",
+    "version": "1.0",
+    "is_synthetic": true,
+    "num_jobs": 6,
+    "num_resumes": 50,
+    "num_pairs": 300,
+    "domains": [
+      "D1: Applied ML & NLP",
+      "D2: Full-Stack TypeScript",
+      "D3: Cloud & DevOps",
+      "D4: Data Engineering",
+      "D5: Backend Microservices",
+      "D6: Data Science & BI"
+    ],
+    "description": "Unseen author-constructed multi-domain synthetic ranking holdout dataset (50 resumes x 6 jobs = 300 pairs) disjoint from TrustHire-Bench-v1.1 and TrustHire-Evidence-Holdout-v1.",
+    "ground_truth_rubric": "Grade 2 (Highly Relevant): >=75% mandatory skills substantiated inside practical sections (Experience/Internships/Projects/Certifications; never Skills lists or Coursework) AND (non-internship domain work >= max(0.5, 0.75*min_exp) when min_exp>0, OR Work or Intern+Project when min_exp=0). Grade 1 (Moderately/Viably Relevant): (< Grade 2) AND either >=75% mandatory skills in practical sections with <=1.0 yr domain work (grad/career-changer) OR >=50% exact/related mandatory + >=1 preferred in work. Grade 0 (Irrelevant/Unsubstantiated): <50% mandatory skills substantiated practically.",
+    "authorship_disclosure": "All resumes, job descriptions, and relevance grades (0, 1, 2) are author-constructed synthetic judgments assigned prior to model execution; they are NOT independent real-world recruiter annotations."
+  },
+  "frozen_dataset_sha256": "76a260b18bbbf25523d0bebf5ad34da2b126d39e9ebff967a782ca1a4bec1841",
+  "execution_environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.6",
+    "cpu_processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_logical_cores": 16,
+    "ram_total_gb": 15.71,
+    "gpu_available": false,
+    "gpu_device": null,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_load_ms": 768.5,
+    "torch_version": "2.15.0+cpu",
+    "sentence_transformers_version": "3.3.1",
+    "scikit_learn_version": "1.6.0"
+  },
+  "preprocessing_parse_total_ms": 198.37,
+  "n_repeated_trials": 5,
+  "tie_breaking_rule": "(-score, resume_id)",
+  "method_summaries": [
+    {
+      "method_key": "B1_keyword",
+      "method_name": "B1: Unweighted Keyword Baseline",
+      "macro_precision_at_5": 1.0,
+      "macro_recall_at_5": 0.8333,
+      "macro_ndcg_at_5": 1.0,
+      "macro_f1_at_5": 0.9091,
+      "top5_keyword_coursework_intrusion_count": 0,
+      "top5_keyword_coursework_intrusion_rate": 0.0,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 0.012,
+        "std": 0.005,
+        "min": 0.007,
+        "max": 0.082
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 3.66,
+        "std": 1.08,
+        "min": 3.02,
+        "max": 5.56
+      }
+    },
+    {
+      "method_key": "B2_weighted_keyword",
+      "method_name": "B2: Requirement-Weighted Keyword Baseline",
+      "macro_precision_at_5": 1.0,
+      "macro_recall_at_5": 0.8333,
+      "macro_ndcg_at_5": 1.0,
+      "macro_f1_at_5": 0.9091,
+      "top5_keyword_coursework_intrusion_count": 0,
+      "top5_keyword_coursework_intrusion_rate": 0.0,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 0.016,
+        "std": 0.007,
+        "min": 0.01,
+        "max": 0.108
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 4.77,
+        "std": 1.39,
+        "min": 3.99,
+        "max": 7.23
+      }
+    },
+    {
+      "method_key": "B3_tfidf",
+      "method_name": "B3: Requirement-Weighted TF-IDF Baseline",
+      "macro_precision_at_5": 0.9667,
+      "macro_recall_at_5": 0.8056,
+      "macro_ndcg_at_5": 0.9826,
+      "macro_f1_at_5": 0.8788,
+      "top5_keyword_coursework_intrusion_count": 1,
+      "top5_keyword_coursework_intrusion_rate": 0.0333,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 2.978,
+        "std": 1.054,
+        "min": 1.876,
+        "max": 9.109
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 893.41,
+        "std": 283.17,
+        "min": 740.6,
+        "max": 1395.63
+      }
+    },
+    {
+      "method_key": "B4_semantic",
+      "method_name": "B4: Dense Semantic Baseline",
+      "macro_precision_at_5": 0.9,
+      "macro_recall_at_5": 0.75,
+      "macro_ndcg_at_5": 0.8586,
+      "macro_f1_at_5": 0.8182,
+      "top5_keyword_coursework_intrusion_count": 3,
+      "top5_keyword_coursework_intrusion_rate": 0.1,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 43.584,
+        "std": 26.651,
+        "min": 18.712,
+        "max": 362.049
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 13075.2,
+        "std": 5023.72,
+        "min": 10477.02,
+        "max": 22029.01
+      }
+    },
+    {
+      "method_key": "B5_weighted_semantic",
+      "method_name": "B5: Requirement-Weighted Semantic Baseline",
+      "macro_precision_at_5": 1.0,
+      "macro_recall_at_5": 0.8333,
+      "macro_ndcg_at_5": 0.9117,
+      "macro_f1_at_5": 0.9091,
+      "top5_keyword_coursework_intrusion_count": 0,
+      "top5_keyword_coursework_intrusion_rate": 0.0,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 180.757,
+        "std": 120.677,
+        "min": 25.423,
+        "max": 900.339
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 54227.14,
+        "std": 22390.31,
+        "min": 42947.89,
+        "max": 94119.36
+      }
+    },
+    {
+      "method_key": "A_jf_only",
+      "method_name": "Ablation A: JF Only (w=0.35 normalized)",
+      "macro_precision_at_5": 1.0,
+      "macro_recall_at_5": 0.8333,
+      "macro_ndcg_at_5": 0.9371,
+      "macro_f1_at_5": 0.9091,
+      "top5_keyword_coursework_intrusion_count": 0,
+      "top5_keyword_coursework_intrusion_rate": 0.0,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 241.319,
+        "std": 148.246,
+        "min": 66.789,
+        "max": 1185.877
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 72395.61,
+        "std": 28648.05,
+        "min": 57940.58,
+        "max": 123454.67
+      }
+    },
+    {
+      "method_key": "B_jf_se",
+      "method_name": "Ablation B: JF + SE (w=0.60 normalized)",
+      "macro_precision_at_5": 1.0,
+      "macro_recall_at_5": 0.8333,
+      "macro_ndcg_at_5": 1.0,
+      "macro_f1_at_5": 0.9091,
+      "top5_keyword_coursework_intrusion_count": 0,
+      "top5_keyword_coursework_intrusion_rate": 0.0,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 815.18,
+        "std": 620.057,
+        "min": 137.617,
+        "max": 5699.227
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 244553.89,
+        "std": 96352.65,
+        "min": 196357.52,
+        "max": 416226.97
+      }
+    },
+    {
+      "method_key": "C_jf_se_er",
+      "method_name": "Ablation C: JF + SE + ER (w=0.80 normalized)",
+      "macro_precision_at_5": 1.0,
+      "macro_recall_at_5": 0.8333,
+      "macro_ndcg_at_5": 1.0,
+      "macro_f1_at_5": 0.9091,
+      "top5_keyword_coursework_intrusion_count": 0,
+      "top5_keyword_coursework_intrusion_rate": 0.0,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 815.18,
+        "std": 620.057,
+        "min": 137.617,
+        "max": 5699.227
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 244553.89,
+        "std": 96352.65,
+        "min": 196357.52,
+        "max": 416226.97
+      }
+    },
+    {
+      "method_key": "D_full_ctfs",
+      "method_name": "Ablation D: Full CTFS (0.35JF+0.25SE+0.20ER+0.10CO+0.10AU)",
+      "macro_precision_at_5": 1.0,
+      "macro_recall_at_5": 0.8333,
+      "macro_ndcg_at_5": 1.0,
+      "macro_f1_at_5": 0.9091,
+      "top5_keyword_coursework_intrusion_count": 0,
+      "top5_keyword_coursework_intrusion_rate": 0.0,
+      "grads_outranking_all_unrelated_seniors": "12/12",
+      "pair_latency_ms": {
+        "n_observations": 1500,
+        "mean": 815.24,
+        "std": 620.072,
+        "min": 137.65,
+        "max": 5699.325
+      },
+      "trial_total_latency_ms": {
+        "n_trials": 5,
+        "mean": 244572.07,
+        "std": 96357.7,
+        "min": 196373.14,
+        "max": 416254.1
+      }
+    }
+  ],
+  "per_job_details": {
+    "JH1": {
+      "title": "Applied NLP & ML Engineer",
+      "domain": "Applied ML & NLP",
+      "min_experience_years": 2.0,
+      "total_relevant": 6,
+      "theoretical_max_recall_at_5": 0.8333,
+      "methods": {
+        "B1_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 77.78
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 77.78
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 77.78
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 77.78
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 77.78
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 77.78
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 77.78
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 77.78
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 77.78
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 77.78
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 77.78
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 44.44
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 33.33
+            }
+          ]
+        },
+        "B2_weighted_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 95.0
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 95.0
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 78.0
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 44.67
+            }
+          ]
+        },
+        "B3_tfidf": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 44.82
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 42.24
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 38.27
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 37.24
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 36.53
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 44.82
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 42.24
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 38.27
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 37.24
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 36.53
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 35.06
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 32.24
+            },
+            {
+              "rank": 10,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 10.05
+            }
+          ]
+        },
+        "B4_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 78.11
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 75.5
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 74.61
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 72.68
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 72.56
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 78.11
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 75.5
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 74.61
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 72.68
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 72.56
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 65.12
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 63.99
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 62.94
+            }
+          ]
+        },
+        "B5_weighted_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 88.09
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 86.91
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 86.51
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 85.64
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 85.59
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 88.09
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 86.91
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 86.51
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 85.64
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 85.59
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 81.26
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 72.38
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 59.23
+            }
+          ]
+        },
+        "A_jf_only": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9578,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 84.1
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 83.71
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 83.55
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 83.41
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 82.3
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 84.1
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 83.71
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 83.55
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 83.41
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 82.3
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 76.4
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 68.61
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 54.74
+            }
+          ]
+        },
+        "B_jf_se": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 89.4
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 86.9
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 81.21
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 78.26
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 76.79
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 89.4
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 86.9
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 81.21
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 78.26
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 76.79
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 48.29
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 44.57
+            },
+            {
+              "rank": 11,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 40.02
+            }
+          ]
+        },
+        "C_jf_se_er": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 92.05
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 90.17
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 83.7
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 75.6
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 71.59
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 92.05
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 90.17
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 83.7
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 75.6
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 71.59
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 51.97
+            },
+            {
+              "rank": 14,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 33.42
+            },
+            {
+              "rank": 16,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 30.02
+            }
+          ]
+        },
+        "D_full_ctfs": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D1",
+              "rel": 2,
+              "score": 93.64
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D1",
+              "rel": 2,
+              "score": 90.8
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "domain": "D1",
+              "rel": 1,
+              "score": 86.29
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D1",
+              "rel": 1,
+              "score": 80.48
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D1",
+              "rel": 1,
+              "score": 75.94
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH01",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 93.64,
+              "jf": 84.1,
+              "se": 96.82,
+              "er": 100.0,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH02",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 90.8,
+              "jf": 83.55,
+              "se": 91.58,
+              "er": 100.0,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH06",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 86.29,
+              "jf": 83.41,
+              "se": 71.06,
+              "er": 100.0,
+              "co": 93.33,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH03",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 80.48,
+              "jf": 83.71,
+              "se": 77.72,
+              "er": 58.75,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH04",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 75.94,
+              "jf": 82.3,
+              "se": 69.08,
+              "er": 56.0,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH05",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 60.24,
+              "jf": 54.74,
+              "se": 39.25,
+              "er": 63.03,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 62.5
+            },
+            {
+              "rank": 18,
+              "resume_id": "RH07",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 35.94,
+              "jf": 76.4,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 52.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 20,
+              "resume_id": "RH08",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 33.73,
+              "jf": 68.61,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 57.14,
+              "mand_pct": 100.0
+            }
+          ]
+        }
+      }
+    },
+    "JH2": {
+      "title": "Full-Stack TypeScript Developer",
+      "domain": "Full-Stack TypeScript",
+      "min_experience_years": 2.0,
+      "total_relevant": 6,
+      "theoretical_max_recall_at_5": 0.8333,
+      "methods": {
+        "B1_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "domain": "D2",
+              "rel": 1,
+              "score": 88.89
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 88.89
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 55.56
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 33.33
+            }
+          ]
+        },
+        "B2_weighted_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "domain": "D2",
+              "rel": 1,
+              "score": 95.0
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 95.0
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 78.0
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 36.87
+            }
+          ]
+        },
+        "B3_tfidf": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 45.42
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 42.33
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 41.13
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "domain": "D2",
+              "rel": 1,
+              "score": 38.12
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 35.41
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 45.42
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 42.33
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 41.13
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 38.12
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 35.41
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 29.0
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 26.78
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 10.17
+            }
+          ]
+        },
+        "B4_semantic": {
+          "precision_at_5": 0.8,
+          "recall_at_5": 0.6667,
+          "ndcg_at_5": 0.7767,
+          "f1_at_5": 0.7273,
+          "top5_keyword_or_coursework_intrusions": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 83.87
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 83.55
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 82.02
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 80.95
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "domain": "D2",
+              "rel": 0,
+              "score": 79.07
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 83.87
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 83.55
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 82.02
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 80.95
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 79.07
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 78.44
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 76.72
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 63.45
+            }
+          ]
+        },
+        "B5_weighted_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.839,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 89.99
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 89.85
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 89.16
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 88.68
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "domain": "D2",
+              "rel": 1,
+              "score": 87.55
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 89.99
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 89.85
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 89.16
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 88.68
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 87.55
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 86.77
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 80.04
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 54.68
+            }
+          ]
+        },
+        "A_jf_only": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9578,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 86.77
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 86.34
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 85.87
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "domain": "D2",
+              "rel": 1,
+              "score": 85.1
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 83.98
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 86.77
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 86.34
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 85.87
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 85.1
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 83.98
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 78.99
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 73.2
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 50.03
+            }
+          ]
+        },
+        "B_jf_se": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 90.69
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 88.25
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 83.05
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "domain": "D2",
+              "rel": 1,
+              "score": 79.48
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 77.51
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 90.69
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 88.25
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 83.05
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 79.48
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 77.51
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 46.08
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 42.7
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 42.58
+            }
+          ]
+        },
+        "C_jf_se_er": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 93.02
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 91.19
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "domain": "D2",
+              "rel": 1,
+              "score": 82.29
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 76.97
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 72.13
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 93.02
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 91.19
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 82.29
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 76.97
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 72.13
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 47.61
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 34.56
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 32.02
+            }
+          ]
+        },
+        "D_full_ctfs": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D2",
+              "rel": 2,
+              "score": 94.42
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D2",
+              "rel": 2,
+              "score": 91.62
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "domain": "D2",
+              "rel": 1,
+              "score": 85.17
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D2",
+              "rel": 1,
+              "score": 81.58
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D2",
+              "rel": 1,
+              "score": 76.38
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH09",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 94.42,
+              "jf": 86.77,
+              "se": 96.19,
+              "er": 100.0,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH10",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 91.62,
+              "jf": 85.87,
+              "se": 91.58,
+              "er": 100.0,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH14",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 85.17,
+              "jf": 85.1,
+              "se": 71.62,
+              "er": 90.72,
+              "co": 93.33,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH11",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 81.58,
+              "jf": 86.34,
+              "se": 78.44,
+              "er": 58.75,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH12",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 76.38,
+              "jf": 83.98,
+              "se": 68.46,
+              "er": 56.0,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH13",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 56.76,
+              "jf": 50.03,
+              "se": 32.15,
+              "er": 62.7,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 50.0
+            },
+            {
+              "rank": 16,
+              "resume_id": "RH15",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 36.73,
+              "jf": 78.99,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 50.86,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 18,
+              "resume_id": "RH16",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 35.16,
+              "jf": 73.2,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 55.43,
+              "mand_pct": 100.0
+            }
+          ]
+        }
+      }
+    },
+    "JH3": {
+      "title": "Cloud Infrastructure & DevOps Engineer",
+      "domain": "Cloud & DevOps",
+      "min_experience_years": 3.0,
+      "total_relevant": 6,
+      "theoretical_max_recall_at_5": 0.8333,
+      "methods": {
+        "B1_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "domain": "D3",
+              "rel": 1,
+              "score": 88.89
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 88.89
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 55.56
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 44.44
+            }
+          ]
+        },
+        "B2_weighted_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "domain": "D3",
+              "rel": 1,
+              "score": 95.0
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 95.0
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 78.0
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 52.47
+            }
+          ]
+        },
+        "B3_tfidf": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 35.47
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 34.3
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 30.73
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "domain": "D3",
+              "rel": 1,
+              "score": 29.29
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 28.79
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 35.47
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 34.3
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 30.73
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 29.29
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 28.79
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 26.82
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 25.23
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 21.58
+            }
+          ]
+        },
+        "B4_semantic": {
+          "precision_at_5": 0.8,
+          "recall_at_5": 0.6667,
+          "ndcg_at_5": 0.9377,
+          "f1_at_5": 0.7273,
+          "top5_keyword_or_coursework_intrusions": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 82.57
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 81.99
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 80.65
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 78.22
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "domain": "D3",
+              "rel": 0,
+              "score": 74.89
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 82.57
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 81.99
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 80.65
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 78.22
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 74.89
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 72.74
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 63.92
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 63.32
+            }
+          ]
+        },
+        "B5_weighted_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 92.16
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 91.9
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 89.92
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 88.82
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "domain": "D3",
+              "rel": 1,
+              "score": 86.36
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 92.16
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 91.9
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 89.92
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 88.82
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 86.36
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 82.39
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 77.98
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 63.02
+            }
+          ]
+        },
+        "A_jf_only": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 88.18
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 87.62
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 86.01
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 84.7
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "domain": "D3",
+              "rel": 1,
+              "score": 83.87
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 88.18
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 87.62
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 86.01
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 84.7
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 83.87
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 77.32
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 73.4
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 60.44
+            }
+          ]
+        },
+        "B_jf_se": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 91.18
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 89.52
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 82.6
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "domain": "D3",
+              "rel": 1,
+              "score": 79.05
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 78.22
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 91.18
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 89.52
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 82.6
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 79.05
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 78.22
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 54.23
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 45.1
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 42.82
+            }
+          ]
+        },
+        "C_jf_se_er": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 93.38
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 92.14
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "domain": "D3",
+              "rel": 1,
+              "score": 84.29
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 74.74
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 71.75
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 93.38
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 92.14
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 84.29
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 74.74
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 71.75
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 54.96
+            },
+            {
+              "rank": 11,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 33.83
+            },
+            {
+              "rank": 13,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 32.11
+            }
+          ]
+        },
+        "D_full_ctfs": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D3",
+              "rel": 2,
+              "score": 94.71
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D3",
+              "rel": 2,
+              "score": 92.38
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "domain": "D3",
+              "rel": 1,
+              "score": 86.83
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D3",
+              "rel": 1,
+              "score": 79.8
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D3",
+              "rel": 1,
+              "score": 76.07
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH17",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 94.71,
+              "jf": 88.18,
+              "se": 95.37,
+              "er": 100.0,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH18",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 92.38,
+              "jf": 87.62,
+              "se": 92.19,
+              "er": 100.0,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH22",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 86.83,
+              "jf": 83.87,
+              "se": 72.31,
+              "er": 100.0,
+              "co": 94.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH19",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 79.8,
+              "jf": 86.01,
+              "se": 77.83,
+              "er": 51.17,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH20",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 76.07,
+              "jf": 84.7,
+              "se": 69.15,
+              "er": 52.33,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH21",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 62.63,
+              "jf": 60.44,
+              "se": 45.53,
+              "er": 57.15,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 70.0
+            },
+            {
+              "rank": 28,
+              "resume_id": "RH24",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 36.29,
+              "jf": 73.4,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 50.0,
+              "au": 56.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 29,
+              "resume_id": "RH23",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 36.15,
+              "jf": 77.32,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 50.86,
+              "mand_pct": 100.0
+            }
+          ]
+        }
+      }
+    },
+    "JH4": {
+      "title": "Junior Data Pipeline Engineer",
+      "domain": "Data Engineering",
+      "min_experience_years": 0.0,
+      "total_relevant": 6,
+      "theoretical_max_recall_at_5": 0.8333,
+      "methods": {
+        "B1_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 88.89
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 77.78
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 55.56
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 44.44
+            }
+          ]
+        },
+        "B2_weighted_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 84.4
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 84.4
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 84.4
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 84.4
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 84.4
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 84.4
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 84.4
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 84.4
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 84.4
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 84.4
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 79.4
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 67.4
+            },
+            {
+              "rank": 13,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 41.87
+            }
+          ]
+        },
+        "B3_tfidf": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 45.13
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 40.8
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 40.77
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 38.75
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 35.92
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 45.13
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 40.8
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 40.77
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 38.75
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 35.92
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 28.89
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 28.06
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 14.88
+            }
+          ]
+        },
+        "B4_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9131,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 83.76
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 80.59
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 79.71
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 77.38
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 75.04
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 83.76
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 80.59
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 79.71
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 77.38
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 75.04
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 65.56
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 60.65
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 59.75
+            }
+          ]
+        },
+        "B5_weighted_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9131,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 88.4
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 86.98
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 86.58
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 85.53
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 84.48
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 88.4
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 86.98
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 86.58
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 85.53
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 84.48
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 74.55
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 70.21
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 64.34
+            }
+          ]
+        },
+        "A_jf_only": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9323,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 85.36
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 84.56
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 84.36
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 83.84
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 83.8
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 85.36
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 84.56
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 84.36
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 83.84
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 83.8
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 69.84
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 69.12
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 62.8
+            }
+          ]
+        },
+        "B_jf_se": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 83.73
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 82.42
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 77.12
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 75.01
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 73.67
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 83.73
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 82.42
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 77.12
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 75.01
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 73.67
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 51.43
+            },
+            {
+              "rank": 11,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 42.39
+            },
+            {
+              "rank": 13,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 40.74
+            }
+          ]
+        },
+        "C_jf_se_er": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 86.23
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 85.25
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 81.28
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 79.69
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 78.69
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 86.23
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 85.25
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 81.28
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 79.69
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 78.69
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 55.64
+            },
+            {
+              "rank": 19,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 31.79
+            },
+            {
+              "rank": 24,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 30.55
+            }
+          ]
+        },
+        "D_full_ctfs": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D4",
+              "rel": 2,
+              "score": 88.99
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D4",
+              "rel": 2,
+              "score": 86.87
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D4",
+              "rel": 2,
+              "score": 85.03
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "domain": "D4",
+              "rel": 1,
+              "score": 83.09
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D4",
+              "rel": 1,
+              "score": 81.62
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH25",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 88.99,
+              "jf": 83.8,
+              "se": 83.62,
+              "er": 93.76,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 90.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH26",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 86.87,
+              "jf": 85.36,
+              "se": 78.3,
+              "er": 93.76,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 90.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH27",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 2,
+              "score": 85.03,
+              "jf": 84.36,
+              "se": 66.99,
+              "er": 93.76,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 90.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH30",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 83.09,
+              "jf": 84.56,
+              "se": 61.63,
+              "er": 93.76,
+              "co": 93.33,
+              "au": 100.0,
+              "mand_pct": 90.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH28",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 81.62,
+              "jf": 83.84,
+              "se": 59.42,
+              "er": 93.76,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 90.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH29",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 63.18,
+              "jf": 62.8,
+              "se": 35.51,
+              "er": 68.28,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 70.0
+            },
+            {
+              "rank": 36,
+              "resume_id": "RH32",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 36.23,
+              "jf": 69.12,
+              "se": 4.96,
+              "er": 0.0,
+              "co": 52.0,
+              "au": 56.0,
+              "mand_pct": 90.0
+            },
+            {
+              "rank": 38,
+              "resume_id": "RH31",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 33.59,
+              "jf": 69.84,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 51.43,
+              "mand_pct": 80.0
+            }
+          ]
+        }
+      }
+    },
+    "JH5": {
+      "title": "Java & Microservices Backend Engineer",
+      "domain": "Backend Microservices",
+      "min_experience_years": 2.0,
+      "total_relevant": 6,
+      "theoretical_max_recall_at_5": 0.8333,
+      "methods": {
+        "B1_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 88.89
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 88.89
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 88.89
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 88.89
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 55.56
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 44.44
+            }
+          ]
+        },
+        "B2_weighted_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 95.0
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 95.0
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 78.0
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 52.47
+            }
+          ]
+        },
+        "B3_tfidf": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9578,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 50.81
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 44.45
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 42.76
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 39.83
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 37.32
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 50.81
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 44.45
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 42.76
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 39.83
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 37.32
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 36.63
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 29.43
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 28.28
+            }
+          ]
+        },
+        "B4_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9578,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 83.06
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 80.3
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 79.79
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 74.64
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 73.95
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 83.06
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 80.3
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 79.79
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 74.64
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 73.95
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 70.28
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 66.41
+            },
+            {
+              "rank": 14,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 54.93
+            }
+          ]
+        },
+        "B5_weighted_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9578,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 91.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 89.76
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 89.53
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 87.21
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 86.9
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 91.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 89.76
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 89.53
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 87.21
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 86.9
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 85.25
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 72.78
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 54.95
+            }
+          ]
+        },
+        "A_jf_only": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.9578,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 87.97
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 87.67
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 87.66
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 86.24
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 84.34
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 87.97
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 87.67
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 87.66
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 86.24
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 84.34
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 78.7
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 70.35
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 54.82
+            }
+          ]
+        },
+        "B_jf_se": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 91.81
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 89.34
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 84.29
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 80.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 76.92
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 91.81
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 89.34
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 84.29
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 80.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 76.92
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 50.61
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 45.91
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 41.04
+            }
+          ]
+        },
+        "C_jf_se_er": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 93.85
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 92.01
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 83.21
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 77.91
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 71.39
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 93.85
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 92.01
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 83.21
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 77.91
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 71.39
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 55.82
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 34.43
+            },
+            {
+              "rank": 12,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 30.78
+            }
+          ]
+        },
+        "D_full_ctfs": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D5",
+              "rel": 2,
+              "score": 95.08
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D5",
+              "rel": 2,
+              "score": 92.27
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "domain": "D5",
+              "rel": 1,
+              "score": 85.9
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D5",
+              "rel": 1,
+              "score": 82.32
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D5",
+              "rel": 1,
+              "score": 75.78
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH33",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 95.08,
+              "jf": 87.66,
+              "se": 97.61,
+              "er": 100.0,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH34",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 92.27,
+              "jf": 87.97,
+              "se": 91.27,
+              "er": 100.0,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH38",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 85.9,
+              "jf": 86.24,
+              "se": 71.27,
+              "er": 92.82,
+              "co": 93.33,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH35",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 82.32,
+              "jf": 87.67,
+              "se": 79.56,
+              "er": 58.75,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH36",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 75.78,
+              "jf": 84.34,
+              "se": 66.53,
+              "er": 54.82,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH37",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 63.32,
+              "jf": 54.82,
+              "se": 44.71,
+              "er": 71.46,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 60.0
+            },
+            {
+              "rank": 21,
+              "resume_id": "RH39",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 36.74,
+              "jf": 78.7,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 52.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 25,
+              "resume_id": "RH40",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 34.39,
+              "jf": 70.35,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 57.71,
+              "mand_pct": 100.0
+            }
+          ]
+        }
+      }
+    },
+    "JH6": {
+      "title": "Applied Data Analyst & BI Scientist",
+      "domain": "Data Science & BI",
+      "min_experience_years": 1.0,
+      "total_relevant": 6,
+      "theoretical_max_recall_at_5": 0.8333,
+      "methods": {
+        "B1_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D6",
+              "rel": 2,
+              "score": 90.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 90.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 90.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D6",
+              "rel": 1,
+              "score": 90.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 90.0
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 90.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 90.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 90.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 90.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 90.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 80.0
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 60.0
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 50.0
+            }
+          ]
+        },
+        "B2_weighted_keyword": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D6",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D6",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 95.0
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 95.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 95.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 82.0
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 78.0
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 57.67
+            }
+          ]
+        },
+        "B3_tfidf": {
+          "precision_at_5": 0.8,
+          "recall_at_5": 0.6667,
+          "ndcg_at_5": 0.9377,
+          "f1_at_5": 0.7273,
+          "top5_keyword_or_coursework_intrusions": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D6",
+              "rel": 2,
+              "score": 47.02
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 44.17
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 43.74
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 40.64
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "domain": "D6",
+              "rel": 0,
+              "score": 40.18
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 47.02
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 44.17
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 43.74
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 40.64
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 40.18
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 38.55
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 29.09
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 24.41
+            }
+          ]
+        },
+        "B4_semantic": {
+          "precision_at_5": 0.8,
+          "recall_at_5": 0.6667,
+          "ndcg_at_5": 0.5664,
+          "f1_at_5": 0.7273,
+          "top5_keyword_or_coursework_intrusions": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 80.66
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D6",
+              "rel": 1,
+              "score": 79.75
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 78.86
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "domain": "D6",
+              "rel": 0,
+              "score": 76.81
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 76.35
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 80.66
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 79.75
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 78.86
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 76.81
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 76.35
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 74.72
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 70.38
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 68.89
+            }
+          ]
+        },
+        "B5_weighted_semantic": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.7604,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 88.55
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D6",
+              "rel": 1,
+              "score": 88.14
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 87.74
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 86.61
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D6",
+              "rel": 2,
+              "score": 85.87
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 88.55
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 88.14
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 87.74
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 86.61
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 85.87
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 79.02
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 76.77
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 64.28
+            }
+          ]
+        },
+        "A_jf_only": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 0.8167,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 85.23
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 85.03
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 84.88
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D6",
+              "rel": 2,
+              "score": 84.72
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D6",
+              "rel": 1,
+              "score": 84.31
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 85.23
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 85.03
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 84.88
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 84.72
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 84.31
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 75.04
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 69.4
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 60.53
+            }
+          ]
+        },
+        "B_jf_se": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D6",
+              "rel": 2,
+              "score": 88.38
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 84.31
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 78.64
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 75.97
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D6",
+              "rel": 1,
+              "score": 73.96
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 88.38
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 84.31
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 78.64
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 75.97
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 73.96
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 53.72
+            },
+            {
+              "rank": 7,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 45.83
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 40.48
+            }
+          ]
+        },
+        "C_jf_se_er": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D6",
+              "rel": 2,
+              "score": 89.8
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 86.17
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 79.95
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 76.16
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D6",
+              "rel": 1,
+              "score": 71.35
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 89.8
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 86.17
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 79.95
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 76.16
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 71.35
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 59.62
+            },
+            {
+              "rank": 8,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 34.37
+            },
+            {
+              "rank": 13,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 30.36
+            }
+          ]
+        },
+        "D_full_ctfs": {
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.8333,
+          "ndcg_at_5": 1.0,
+          "f1_at_5": 0.9091,
+          "top5_keyword_or_coursework_intrusions": 0,
+          "top5": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "domain": "D6",
+              "rel": 2,
+              "score": 91.84
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "domain": "D6",
+              "rel": 2,
+              "score": 87.6
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "domain": "D6",
+              "rel": 1,
+              "score": 83.36
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "domain": "D6",
+              "rel": 1,
+              "score": 80.93
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "domain": "D6",
+              "rel": 1,
+              "score": 75.75
+            }
+          ],
+          "target_domain_candidates": [
+            {
+              "rank": 1,
+              "resume_id": "RH41",
+              "archetype": "S1_ExperiencedRich",
+              "rel": 2,
+              "score": 91.84,
+              "jf": 84.72,
+              "se": 93.5,
+              "er": 94.06,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 2,
+              "resume_id": "RH42",
+              "archetype": "S2_ExperiencedConcise",
+              "rel": 2,
+              "score": 87.6,
+              "jf": 85.03,
+              "se": 83.3,
+              "er": 91.74,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 3,
+              "resume_id": "RH46",
+              "archetype": "C1_CareerChanger",
+              "rel": 1,
+              "score": 83.36,
+              "jf": 84.88,
+              "se": 63.49,
+              "er": 91.88,
+              "co": 94.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 4,
+              "resume_id": "RH43",
+              "archetype": "G1_StrongGrad_InternProj",
+              "rel": 1,
+              "score": 80.93,
+              "jf": 85.23,
+              "se": 69.42,
+              "er": 68.73,
+              "co": 100.0,
+              "au": 100.0,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 5,
+              "resume_id": "RH44",
+              "archetype": "G2_Grad_ProjectsOnly",
+              "rel": 1,
+              "score": 75.75,
+              "jf": 84.31,
+              "se": 59.48,
+              "er": 63.52,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 6,
+              "resume_id": "RH45",
+              "archetype": "M1_MidPartial",
+              "rel": 1,
+              "score": 66.36,
+              "jf": 60.53,
+              "se": 44.19,
+              "er": 77.3,
+              "co": 100.0,
+              "au": 86.67,
+              "mand_pct": 66.67
+            },
+            {
+              "rank": 17,
+              "resume_id": "RH48",
+              "archetype": "W1_CourseworkOnly",
+              "rel": 0,
+              "score": 38.27,
+              "jf": 75.04,
+              "se": 4.94,
+              "er": 0.0,
+              "co": 50.0,
+              "au": 57.71,
+              "mand_pct": 100.0
+            },
+            {
+              "rank": 20,
+              "resume_id": "RH47",
+              "archetype": "K1_KeywordStuffed",
+              "rel": 0,
+              "score": 33.43,
+              "jf": 69.4,
+              "se": 0.0,
+              "er": 0.0,
+              "co": 40.0,
+              "au": 51.43,
+              "mand_pct": 83.33
+            }
+          ]
+        }
+      }
+    }
+  }
+}

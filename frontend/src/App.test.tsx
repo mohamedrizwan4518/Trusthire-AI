@@ -65,4 +65,38 @@ describe("TrustHire AI Frontend", () => {
     expect(screen.getByText("Skill Gap Analysis")).toBeInTheDocument();
     expect(screen.getByText("Reports")).toBeInTheDocument();
   });
+
+  it("displays corrected non-double-counted JF weights on CTFS Analysis page", async () => {
+    localStorage.setItem("trusthire_token", "mock-jwt-token");
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("/auth/me")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              id: 1,
+              email: "recruiter@trusthire.ai",
+              full_name: "Jane Recruiter",
+              role: "recruiter",
+              is_active: true,
+              created_at: "2026-12-17T00:00:00Z",
+            }),
+            { status: 200 }
+          )
+        );
+      }
+      if (url.includes("/jobs")) {
+        return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+      }
+      return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+    });
+
+    window.history.pushState({}, "", "/ctfs");
+    render(<App />);
+
+    expect(await screen.findByText(/Candidate Trust & Fit Score \(CTFS\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/JF = 0\.55 ReqMatch \+ 0\.29 Semantic \+ 0\.10 TF-IDF \+ 0\.06 Education/i)
+    ).toBeInTheDocument();
+  });
 });

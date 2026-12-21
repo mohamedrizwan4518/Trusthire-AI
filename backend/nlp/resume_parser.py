@@ -187,7 +187,14 @@ def _parse_experience_entries(exp_text: str) -> Tuple[List[Dict[str, Any]], floa
     if current is not None:
         entries.append(current)
 
-    years = _estimate_duration_years(exp_text)
+    # Estimate work-experience duration strictly from non-internship roles inside the work section
+    intern_token_re = re.compile(r"\bintern(?:ship)?s?\b", re.IGNORECASE)
+    full_time_chunks = [
+        " ".join([str(e.get("raw") or ""), " ".join(e.get("responsibilities") or [])])
+        for e in entries
+        if not (intern_token_re.search(e.get("job_title") or "") or intern_token_re.search(e.get("raw") or ""))
+    ]
+    years = _estimate_duration_years("\n".join(full_time_chunks))
     return entries, years
 
 
@@ -258,9 +265,9 @@ def parse_resume_text(text: str, used_ocr: bool = False) -> Dict[str, Any]:
     full_name = _extract_name(text, header_text)
 
     education = _parse_education(sections.get("education", ""))
+    # Estimate employment duration strictly from clearly identified work-experience sections;
+    # never fall back to full resume text (which can misread education, project, or internship dates).
     experience, exp_years = _parse_experience_entries(sections.get("experience", ""))
-    if exp_years == 0.0:
-        exp_years = _estimate_duration_years(text)
 
     internships = _parse_internships(sections.get("internships", ""), experience)
     projects = _parse_projects(sections.get("projects", ""))
